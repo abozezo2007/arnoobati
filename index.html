@@ -295,6 +295,18 @@ body.dark .font-dots i.on { background: #81c784; }
 .chip-days { background: #e8f5e9; color: #1b5e20; border-radius: 8px; padding: 1px 7px; font-size: 11.5px; }
 body.dark .chip-days { background: #1b3d1e; color: #a5d6a7; }
 .chip-soon { background: #fff3e0; color: #e65100; border-radius: 8px; padding: 1px 7px; font-size: 11.5px; font-weight: 700; }
+
+/* ---- stage 12: the backup tab is two groups — a phone card that is always open, and a Drive
+   card that stays folded until he taps it, with one sync method showing at a time ---- */
+.acc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; padding: 2px 0; }
+.acc-head h3 { margin-bottom: 0; }
+.acc-arrow { font-size: 14px; line-height: 1; color: var(--muted); transition: transform .16s ease; }
+.acc-head.open .acc-arrow { transform: rotate(180deg); }
+.acc-body { margin-top: 12px; }
+.hist-row { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; margin-bottom: 8px; }
+.hist-when { font-size: 13px; }
+.hist-when small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
 </style>
 </head>
 <body>
@@ -392,43 +404,33 @@ body.dark .chip-days { background: #1b3d1e; color: #a5d6a7; }
   <!-- صفحة النسخ الاحتياطي -->
   <div id="page-backup" class="hidden">
     <div class="topbar"><h2>النسخ الاحتياطي والمزامنة</h2></div>
+
     <div class="card">
-      <h3>🔐 تسجيل الدخول بجوجل (نسخة رابط الويب)</h3>
-      <p style="font-size:13px;color:#666;margin-bottom:8px">لو التطبيق منشور على رابط ويب: سجل دخولك بجوجل وكل تغيير يتحفظ تلقائيًا في مساحة خاصة مخفية في درايف بتاعك (محدش يشوفها غيرك).</p>
-      <label>معرّف العميل Client ID (من خطوات مشروع جوجل)</label>
-      <input type="text" id="g-client" dir="ltr" placeholder="xxxx.apps.googleusercontent.com">
-      <button class="btn secondary" onclick="saveGClient()">حفظ المعرّف</button>
-      <button class="btn" id="g-signin-btn" onclick="gSignIn()">🔐 تسجيل الدخول بجوجل</button>
-      <div id="g-status" style="font-size:13px;color:#666;margin-top:8px"></div>
-      <button class="btn secondary" onclick="gRestore()">⬇️ استعادة من حساب جوجل</button>
-    </div>
-    <div class="card">
-      <h3>☁️ المزامنة التلقائية مع جوجل درايف (الطريقة الاحتياطية)</h3>
-      <p style="font-size:13px;color:#666;margin-bottom:8px">بعد الإعداد مرة واحدة، كل تغيير في التطبيق يتحفظ تلقائيًا نسخة في حساب جوجل درايف بتاعك.</p>
-      <label>رابط المزامنة (من خطوات الإعداد)</label>
-      <input type="text" id="sync-url" dir="ltr" placeholder="https://script.google.com/...">
-      <label>كلمة السر الخاصة بالمزامنة</label>
-      <input type="text" id="sync-secret" dir="ltr" placeholder="نفس كلمة السر اللي في الكود">
-      <button class="btn" onclick="saveSyncSettings()">حفظ إعدادات المزامنة</button>
-      <div id="sync-status" style="font-size:13px;color:#666;margin-top:8px"></div>
-      <button class="btn secondary" onclick="restoreFromGoogle()">⬇️ استعادة البيانات من جوجل درايف</button>
-      <button class="btn secondary" onclick="testSync()">🔍 فحص الاتصال</button>
-      <button class="btn secondary" onclick="forceUpload()">⬆️ ارفع النسخة الحالية زي ما هي</button>
-    </div>
-    <div class="card">
-      <h3>📚 نسخ محفوظة على الموبايل</h3>
-      <p style="font-size:13px;color:#666;margin-bottom:8px">آخر ٣ نسخ، بتتحفظ لوحدها قبل أي رفع أو مسح، وبتفضل على موبايلك. تقدر ترجع لأي واحدة منهم.</p>
-      <div id="history-list"></div>
-    </div>
-    <div class="card">
-      <h3>تصدير البيانات</h3>
-      <p style="font-size:13px;color:#666;margin-bottom:8px">احفظ نسخة من سجلاتك كملف JSON على جهازك.</p>
+      <h3>📱 نسخة على الموبايل</h3>
+      <p style="font-size:13px;color:#666;margin-bottom:8px">احفظ نسخة من سجلاتك كملف JSON على جهازك، وترجّعها في أي وقت من ملف.</p>
       <button class="btn" onclick="exportData()">⬇️ تصدير نسخة احتياطية</button>
-    </div>
-    <div class="card">
-      <h3>استيراد البيانات</h3>
+      <label style="margin-top:14px">استيراد من ملف</label>
       <input type="file" id="import-file" accept=".json,application/json">
       <button class="btn secondary" onclick="importData()">⬆️ استيراد من ملف</button>
+      <div class="section-title">📚 آخر ٣ نسخ محفوظة على الموبايل</div>
+      <p style="font-size:13px;color:#666;margin-bottom:8px">بتتحفظ لوحدها قبل أي رفع أو مسح، وبتفضل على موبايلك. تقدر ترجع لأي واحدة منهم.</p>
+      <div id="history-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="acc-head" id="sync-acc-head" onclick="toggleSyncCard()">
+        <h3>☁️ المزامنة مع جوجل درايف</h3>
+        <span class="acc-arrow" id="sync-acc-arrow">▾</span>
+      </div>
+      <div id="sync-acc-body" class="acc-body hidden">
+        <p style="font-size:13px;color:#666;margin-bottom:8px">لو التطبيق منشور على رابط ويب: سجل دخولك بجوجل وكل تغيير يتحفظ تلقائيًا في مساحة خاصة مخفية في درايف بتاعك (محدش يشوفها غيرك).</p>
+        <label>معرّف العميل Client ID (من خطوات مشروع جوجل)</label>
+        <input type="text" id="g-client" dir="ltr" placeholder="xxxx.apps.googleusercontent.com">
+        <button class="btn secondary" onclick="saveGClient()">حفظ المعرّف</button>
+        <button class="btn" id="g-signin-btn" onclick="gSignIn()">🔐 تسجيل الدخول بجوجل</button>
+        <div id="g-status" style="font-size:13px;color:#666;margin-top:8px"></div>
+        <button class="btn secondary" onclick="gRestore()">⬇️ استعادة من حساب جوجل</button>
+      </div>
     </div>
   </div>
   <!-- صفحة المال: المصاريف والحسابات -->
@@ -489,7 +491,7 @@ body.dark .chip-days { background: #1b3d1e; color: #a5d6a7; }
 
     <div class="card">
       <h3>ℹ️ عن التطبيق</h3>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:8px">ارنوباتي: متابعة الذكور والإناث، التلقيح، الجس على مرتين، الولادات، الفطام، النفوق، تذكيرات تلقائية، تقارير، ونسخ احتياطي على جوجل درايف. النسخة 10.</p>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:8px">ارنوباتي: متابعة الذكور والإناث، التلقيح، الجس على مرتين، الولادات، الفطام، النفوق، تذكيرات تلقائية، تقارير، ونسخ احتياطي على جوجل درايف. النسخة 11.</p>
       <div id="wa-area"></div>
     </div>
 
@@ -1264,6 +1266,26 @@ function renderHistory() {
       '<button class="btn small secondary" onclick="restoreHistory(' + i + ')">استرجاع</button></div>';
   }).join("");
 }
+// The backup tab remembers one thing: whether the Drive card was left open. Its own storage key,
+// so nothing else in the app is affected.
+var BACKUP_UI_KEY = "arnoobatiBackupUi";
+var backupUi = readJson(localStorage["getItem"](BACKUP_UI_KEY), null);
+if (!backupUi || typeof backupUi !== "object") backupUi = { open: false };
+function backupUiWrite() {
+  try { localStorage["setItem"](BACKUP_UI_KEY, JSON["stringify"]({ open: !!backupUi.open })); } catch (e) {}
+}
+function paintBackupUi() {
+  var open = !!backupUi.open,
+    body = document["getElementById"]("sync-acc-body"),
+    head = document["getElementById"]("sync-acc-head");
+  if (body) body["classList"]["toggle"]("hidden", !open);
+  if (head) head["classList"]["toggle"]("open", open);
+}
+function toggleSyncCard() {
+  backupUi.open = !backupUi.open;
+  backupUiWrite();
+  paintBackupUi();
+}
 function restoreHistory(i) {
   var list = historyRead();
   var s = list[i];
@@ -1275,21 +1297,13 @@ function restoreHistory(i) {
   renderHistory();
   toast("تم الاسترجاع ✓");
 }
-// The one way to upload a document that is smaller than the last good copy: he asks for it himself.
-function forceUpload() {
-  if (!syncCfg["url"] || !syncCfg["secret"]) return toast("احفظ إعدادات المزامنة الأول");
-  if (!confirm("هترفع النسخة الحالية (" + num(recordCount(data)) + " سجل) زي ما هي، حتى لو أقل من اللي على النت. متأكد؟")) return;
-  pushHistory("before-force-upload");
-  doSync(true);
-}
-
 function save() {
   try {
     localStorage["setItem"](KEY, JSON["stringify"](data));
   } catch (e) {
     toast("تعذر الحفظ — مساحة الجهاز ممتلئة. نزّل نسخة احتياطية فورًا.");
   }
-  (render(), scheduleSync(), scheduleG());
+  (render(), scheduleG());
 }
 function uid() {
   const _0x25fe03 = void 0;
@@ -1333,7 +1347,7 @@ let filter = "all",
   backTimer = null,
   navHistoryReady = ![];
 function showPage(page, keepHistory) {
-  if (page === "backup") setTimeout(renderHistory, 0);
+  if (page === "backup") setTimeout(function () { renderHistory(); paintBackupUi(); }, 0);
   if (page === "support") setTimeout(renderSupport, 0);
   for (var _pi = 0; _pi < PAGES.length; _pi++) {
     var _pp = PAGES[_pi];
@@ -2122,11 +2136,69 @@ function markWeaned(_0x30108c) {
   if (!_0x2a53b4) return;
   ((_0x2a53b4["weaned"] = !![]), (_0x2a53b4["weanDate"] = today()), closeModal("modal-detail"), save(), toast("تم تسجيل الفطام ✓"));
 }
-// On the phone the file is written into Downloads by the app itself: a blob download inside a
-// WebView is what used to open a "فتح ب..." chooser instead of saving anything.
+// One backup, three ways out, best first: a real "save as" dialog where the browser has the File
+// System Access API, then the share sheet (Drive is right there on Android), then the old download.
+// Called straight from the button's click, so the browser still counts it as a user gesture, and a
+// cancel is treated as a cancel — nothing throws and no button is left spinning.
 function exportData() {
   var json = JSON["stringify"](data, null, 2);
   var name = "rabbit-farm-backup-" + today() + ".json";
+  if (exportWithPicker(json, name)) return;
+  if (exportWithShare(json, name)) return;
+  exportWithDownload(json, name);
+}
+function exportFile(json, name) {
+  try { return new File([json], name, { type: "application/json" }); } catch (e) { return null; }
+}
+function exportWithPicker(json, name) {
+  if (typeof window["showSaveFilePicker"] !== "function") return false;
+  var picked = null;
+  try {
+    picked = window["showSaveFilePicker"]({
+      suggestedName: name,
+      types: [{ description: "JSON", accept: { "application/json": [".json"] } }]
+    });
+  } catch (e) {
+    return false;
+  }
+  if (!picked || typeof picked["then"] !== "function") return false;
+  picked
+    .then(function (handle) { return handle["createWritable"](); })
+    .then(function (w) {
+      return w["write"](json)["then"](function () { return w["close"](); });
+    })
+    .then(function () { toast("اتحفظت النسخة ✓"); })
+    .catch(function (err) {
+      if (err && err["name"] === "AbortError") return toast("اتلغى الحفظ — مفيش حاجة اتغيرت");
+      // the dialog was there but the write failed: the click gesture is spent, so just save it
+      exportWithDownload(json, name);
+    });
+  return true;
+}
+function exportWithShare(json, name) {
+  if (!navigator["share"] || !navigator["canShare"]) return false;
+  var f = exportFile(json, name);
+  if (!f) return false;
+  try {
+    if (!navigator["canShare"]({ files: [f] })) return false;
+  } catch (e) {
+    return false;
+  }
+  try {
+    navigator["share"]({ files: [f], title: "نسخة احتياطية — أرنوباتي" })
+      .then(function () { toast("اتفتحت قائمة المشاركة ✓"); })
+      .catch(function (err) {
+        if (err && err["name"] === "AbortError") return toast("اتلغت المشاركة — مفيش حاجة اتغيرت");
+        exportWithDownload(json, name);
+      });
+  } catch (e) {
+    return false;
+  }
+  return true;
+}
+// On the phone the file is written into Downloads by the app itself: a blob download inside a
+// WebView is what used to open a "فتح ب..." chooser instead of saving anything.
+function exportWithDownload(json, name) {
   try {
     if (window["AndroidBridge"] && AndroidBridge["saveText"]) {
       var where = AndroidBridge["saveText"](name, json);
@@ -2159,114 +2231,6 @@ function importData() {
     }
   }),
     _0x4bd08d["readAsText"](_0x3932e2));
-}
-const SYNC_KEY = "rabbitSyncCfg";
-let syncCfg = readJson(localStorage["getItem"](SYNC_KEY), { url: "", secret: "" }),
-  syncTimer = null;
-function saveSyncSettings() {
-  const _0x394d6a = void 0;
-  ((syncCfg["url"] = document["getElementById"]("sync-url")["value"]["trim"]()),
-    (syncCfg["secret"] = document["getElementById"]("sync-secret")["value"]["trim"]()),
-    localStorage["setItem"](SYNC_KEY, JSON["stringify"](syncCfg)),
-    setSyncStatus(syncCfg["url"] ? "المزامنة مفعلة ✓ أول نسخة هتترفع بعد ثواني" : "المزامنة\x20متوقفة"));
-  if (syncCfg["url"]) scheduleSync(1000);
-}
-function setSyncStatus(_0x1ec512) {
-  const _0x58e619 = void 0,
-    _0xd5b11c = document["getElementById"]("sync-status");
-  if (_0xd5b11c) _0xd5b11c["textContent"] = _0x1ec512;
-}
-function scheduleSync(_0x5d24e4) {
-  const _0x1fd258 = void 0;
-  if (!syncCfg["url"] || !syncCfg["secret"]) return;
-  (clearTimeout(syncTimer), (syncTimer = setTimeout(doSync, _0x5d24e4 || 3000)));
-}
-function doSync(force) {
-  if (!syncCfg["url"] || !syncCfg["secret"]) return;
-  var block = uploadBlockReason(data, force === true);
-  if (block) {
-    setSyncStatus("مش هرفع نسخة دلوقتي: " + block + " — تقدر ترفعها بنفسك من «ارفع النسخة الحالية».");
-    return;
-  }
-  if (!navigator["onLine"]) {
-    setSyncStatus("لا يوجد إنترنت — هتترفع النسخة لما النت يرجع");
-    return;
-  }
-  pushHistory("before-sync");
-  noteUploaded(data);
-  setSyncStatus("جاري رفع نسخة احتياطية...");
-  fetch(syncCfg["url"], {
-    method: "POST",
-    mode: "no-cors",
-    headers: { "Content-Type": "text/plain" },
-    body: JSON.stringify({ secret: syncCfg["secret"], data: data }),
-  })
-    .then(function () {
-      setTimeout(confirmSync, 4000);
-    })
-    .catch(function () { setSyncStatus("فشل الاتصال — هتعاد المحاولة مع التغيير الجاي"); });
-}
-function jsonp(_0x4eb312) {
-  return new Promise((_0x5916dc, _0x43f837) => {
-    const _0xf8f83 = void 0,
-      _0xa9e5ed = "jsonp_" + Date["now"]() + "_" + Math["floor"](Math["random"]() * 1000);
-    window[_0xa9e5ed] = (_0x4161d9) => {
-      const _0x39fd1d = _0xf8f83;
-      (_0x5916dc(_0x4161d9), delete window[_0xa9e5ed], _0x379e2b["remove"]());
-    };
-    const _0x379e2b = document["createElement"]("script");
-    ((_0x379e2b["src"] = _0x4eb312 + (_0x4eb312["indexOf"]("?") >= 0 ? "&" : "?") + "callback=" + _0xa9e5ed),
-      (_0x379e2b["onerror"] = () => {
-        const _0x3d856e = _0xf8f83;
-        (delete window[_0xa9e5ed], _0x43f837(new Error("network")));
-      }),
-      document["body"]["appendChild"](_0x379e2b));
-  });
-}
-async function confirmSync() {
-  const _0x52926f = void 0;
-  try {
-    const _0x4d8894 = await jsonp(syncCfg["url"] + "?secret=" + encodeURIComponent(syncCfg["secret"]) + "&info=1");
-    if (_0x4d8894 && _0x4d8894["ok"] && _0x4d8894["savedAt"])
-      setSyncStatus("✓ آخر نسخة على جوجل درايف: " + new Date(_0x4d8894["savedAt"])["toLocaleString"]("ar-EG"));
-    else {
-      if (_0x4d8894 && _0x4d8894["ok"]) setSyncStatus("✓ متصل — لا توجد نسخة على درايف بعد");
-      else setSyncStatus("كلمة السر غير صحيحة أو الرابط فيه مشكلة");
-    }
-  } catch (_0x57b160) {
-    setSyncStatus("تعذر التحقق — تأكد من الإنترنت والرابط");
-  }
-}
-async function testSync() {
-  const _0x1ef2f7 = void 0;
-  if (!syncCfg["url"] || !syncCfg["secret"]) {
-    setSyncStatus("احفظ الرابط وكلمة السر الأول");
-    return;
-  }
-  (setSyncStatus("جاري الفحص..."), await confirmSync());
-}
-async function restoreFromGoogle() {
-  const _0x336b78 = void 0;
-  if (!syncCfg["url"] || !syncCfg["secret"]) {
-    toast("احفظ إعدادات المزامنة الأول");
-    return;
-  }
-  if (!confirm("الاستعادة هتستبدل البيانات الحالية بالنسخة الموجودة على جوجل درايف. متابعة؟")) return;
-  setSyncStatus("جاري الاستعادة...");
-  try {
-    const _0x6b2682 = await jsonp(syncCfg["url"] + "?secret=" + encodeURIComponent(syncCfg["secret"]));
-    if (_0x6b2682 && _0x6b2682["ok"] && _0x6b2682["data"] && _0x6b2682["data"]["rabbits"])
-      ((data = _0x6b2682["data"]),
-        save(),
-        setSyncStatus("✓ تمت الاستعادة من نسخة " + (_0x6b2682["savedAt"] ? new Date(_0x6b2682["savedAt"])["toLocaleString"]("ar-EG") : "")),
-        toast("تمت الاستعادة ✓"));
-    else {
-      if (_0x6b2682 && _0x6b2682["ok"]) setSyncStatus("لا توجد نسخة محفوظة على درايف بعد");
-      else setSyncStatus("كلمة\x20السر\x20غير\x20صحيحة");
-    }
-  } catch (_0x5af975) {
-    setSyncStatus("فشل الاستعادة — تأكد من الإنترنت والرابط");
-  }
 }
 function openMortal(_0x19d09d) {
   const _0x2e37c2 = void 0;
@@ -4888,10 +4852,8 @@ function boot() {
     return;
   }
   data = res["data"];
-  document["getElementById"]("sync-url")["value"] = syncCfg["url"] || "";
-  document["getElementById"]("sync-secret")["value"] = syncCfg["secret"] || "";
-  if (syncCfg["url"]) setSyncStatus("المزامنة\x20مفعلة\x20✓");
   document["getElementById"]("g-client")["value"] = gCfg["clientId"] || "";
+  paintBackupUi();
   if (location["protocol"] === "file:")
     setGStatus("زر جوجل يشتغل بعد نشر التطبيق على رابط ويب — حاليًا استخدم الطريقة الاحتياطية تحت");
   (fillThemeInputs(), renderWa(), setTimeout(licInit, 300), setTimeout(palpAlerts, 1500), setInterval(palpAlerts, 30 * 60 * 1000), render());

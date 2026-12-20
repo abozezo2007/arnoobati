@@ -1,11 +1,14 @@
-// v3 of the app's service worker.
-//   - CACHE renamed so the v2 cache is dropped on activate (that is what makes the new
-//     index.html appear at all).
+// v5 of the app's service worker.
+//   - CACHE renamed so the v4 cache is dropped on activate (that is what makes the new
+//     index.html appear at all). v5 ships the backup tab with a single «المزامنة مع جوجل درايف»
+//     card that holds the Google account method only; the Apps Script URL+secret method is gone.
+//   - index.html is still in ASSETS, so the new build is precached on install and opens
+//     offline from the first launch after the update.
 //   - Navigation requests are now network-first with a cache fallback, so every release
 //     after this one lands on the first open instead of waiting on the browser's
 //     throttled update check. Offline still opens from cache.
 //   - Everything else stays cache-first with fill-on-miss.
-const CACHE = 'arnoobati-v3';
+const CACHE = 'arnoobati-v5';
 const ASSETS = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'icon-512-maskable.png'];
 
 self.addEventListener('install', e => {

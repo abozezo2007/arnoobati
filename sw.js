@@ -1,4 +1,7 @@
-// v5 of the app's service worker.
+// v6 of the app's service worker.
+//   - CACHE renamed so the v5 cache is dropped on activate. v6 ships the stable device code:
+//     the activation code is worked out from the phone and browser, so it comes back the same
+//     after the app is deleted and installed again from the same browser.
 //   - CACHE renamed so the v4 cache is dropped on activate (that is what makes the new
 //     index.html appear at all). v5 ships the backup tab with a single «المزامنة مع جوجل درايف»
 //     card that holds the Google account method only; the Apps Script URL+secret method is gone.
@@ -8,7 +11,7 @@
 //     after this one lands on the first open instead of waiting on the browser's
 //     throttled update check. Offline still opens from cache.
 //   - Everything else stays cache-first with fill-on-miss.
-const CACHE = 'arnoobati-v5';
+const CACHE = 'arnoobati-v6';
 const ASSETS = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'icon-512-maskable.png'];
 
 self.addEventListener('install', e => {

@@ -171,8 +171,12 @@ body.dark .badge.arch { background: #37474f; color: #cfd8dc; }
 .filter-row { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
 .filter-row .btn.small { padding: 6px 10px; font-size: 12px; }
 /* Stage 4 — activation gate and its button in المزيد */
-.lic-gate{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;
+.lic-gate{position:fixed;inset:0;z-index:1200;display:none;align-items:flex-start;justify-content:center;
   background:var(--bg,#f1f8e9);padding:18px;overflow:auto}
+/* a card taller than the screen used to be centred, so its first line was cut off above the top
+   edge and could not be scrolled to. Starting at the top and letting the auto margins centre it
+   only when it fits keeps the whole card reachable on every screen. */
+.lic-gate>.lic-card,.welcome-gate>.lic-card{margin-top:auto;margin-bottom:auto}
 .lic-gate.shown,body.lic-locked .lic-gate{display:flex}
 .lic-card{width:100%;max-width:420px;background:var(--card,#fff);border-radius:18px;padding:20px;
   box-shadow:0 10px 30px rgba(0,0,0,.14);text-align:right}
@@ -215,7 +219,7 @@ body.dark .badge.arch { background: #37474f; color: #cfd8dc; }
 }
 
 /* ---- the first-launch welcome: its own gate, so a locked app cannot reveal it ---- */
-.welcome-gate{position:fixed;inset:0;z-index:1300;display:none;align-items:center;justify-content:center;
+.welcome-gate{position:fixed;inset:0;z-index:1300;display:none;align-items:flex-start;justify-content:center;
   background:var(--bg,#f1f8e9);padding:18px;overflow:auto}
 .welcome-gate.shown{display:flex}
 #welcome-gate .lic-card{padding:20px 16px 22px}
@@ -491,7 +495,7 @@ body.dark .chip-days { background: #1b3d1e; color: #a5d6a7; }
 
     <div class="card">
       <h3>ℹ️ عن التطبيق</h3>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:8px">ارنوباتي: متابعة الذكور والإناث، التلقيح، الجس على مرتين، الولادات، الفطام، النفوق، تذكيرات تلقائية، تقارير، ونسخ احتياطي على جوجل درايف. النسخة 11.</p>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:8px">ارنوباتي: متابعة الذكور والإناث، التلقيح، الجس على مرتين، الولادات، الفطام، النفوق، تذكيرات تلقائية، تقارير، ونسخ احتياطي على جوجل درايف. النسخة 12.</p>
       <div id="wa-area"></div>
     </div>
 
@@ -561,7 +565,7 @@ body.dark .chip-days { background: #1b3d1e; color: #a5d6a7; }
         <button class="btn" onclick="openLicence()">تفعيل النسخة الكاملة</button>
         <button class="btn secondary" onclick="copyDeviceCode()">📋 نسخ كود الجهاز</button>
       </div>
-      <p class="sup-hint">كود الجهاز بيتغيّر لو مسحت بيانات التطبيق أو نزّلته من جديد — احتفظ بيه أو صوّر الشاشة.</p>
+      <p class="sup-hint">كود الجهاز مرتبط بالموبايل والمتصفح، وبيعود زي ما هو لو نزّلت التطبيق تاني على نفس المتصفح — احتفظ بيه أو صوّر الشاشة.</p>
     </div>
     <div class="card">
       <h3>📘 التعليمات</h3>
@@ -980,7 +984,7 @@ body.dark .chip-days { background: #1b3d1e; color: #a5d6a7; }
         <b id="lic-dev-code">—</b>
         <button onclick="licCopyDevice()">نسخ</button>
       </div>
-      <p class="lic-keep" id="lic-keep">كود الجهاز بيتغيّر لو مسحت بيانات التطبيق أو نزّلته من جديد — احتفظ بالكود ده أو صوّر الشاشة.</p>
+      <p class="lic-keep" id="lic-keep">كود الجهاز مرتبط بالموبايل والمتصفح، وبيعود زي ما هو لو نزّلت التطبيق تاني على نفس المتصفح — احتفظ بالكود ده أو صوّر الشاشة.</p>
       <div class="lic-user hidden" id="lic-user">
         <div><span>الاسم</span><b id="lic-user-name">—</b></div>
         <div><span>الموبايل</span><b id="lic-user-phone" dir="ltr">—</b></div>
@@ -4617,22 +4621,74 @@ function licRead() {
 function licWrite(st) {
   try { localStorage.setItem(LIC_KEY, JSON.stringify(st)); } catch (e) {}
 }
-function licNewDevice() {
-  var bytes = [];
-  try {
-    var a = new Uint8Array(5);
-    crypto.getRandomValues(a);
-    for (var i = 0; i < 5; i++) bytes.push(a[i]);
-  } catch (e) {
-    for (var j = 0; j < 5; j++) bytes.push(Math.floor(Math.random() * 256));
+// The device code is worked out from the phone and the browser itself instead of being random,
+// so it comes back the same after the app is deleted and installed again from the same browser,
+// and the same activation code still works. Another phone produces a different code, so one
+// activation cannot be moved to a second device.
+function licHash(str, seed) {
+  var h = seed >>> 0;
+  for (var i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i) & 255;
+    h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
   }
+  return h >>> 0;
+}
+
+function licFpParts() {
+  var nav = navigator || {};
+  var scr = screen || {};
+  // browser versions change with every update, so drop the numbers that carry them and keep
+  // the platform and the phone model, which do not change
+  var ua = String(nav.userAgent || "")
+    .replace(/(Chrome|CriOS|Firefox|FxiOS|EdgA|Edg|SamsungBrowser|OPR|Version|Safari)\/[0-9.]+/gi, "$1")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+  var parts = [
+    ua,
+    nav.platform || "",
+    nav.vendor || "",
+    nav.hardwareConcurrency || "",
+    nav.deviceMemory || "",
+    nav.maxTouchPoints || "",
+    scr.width || "",
+    scr.height || "",
+    scr.availWidth || "",
+    scr.availHeight || "",
+    scr.colorDepth || "",
+    Math.round((window.devicePixelRatio || 1) * 100)
+  ];
+  try { parts.push(Intl.DateTimeFormat().resolvedOptions().timeZone || ""); } catch (e) {}
+  try {
+    var uad = nav.userAgentData;
+    if (uad) {
+      parts.push(uad.platform || "");
+      (uad.brands || []).forEach(function (b) { parts.push(String((b && b.brand) || "").toLowerCase()); });
+    }
+  } catch (e) {}
+  return parts.join("|");
+}
+
+function licNewDevice() {
+  var s = licFpParts();
+  var h1 = licHash(s, 0x811c9dc5);
+  var h2 = licHash("arnoobati:" + s, 0x1000193);
+  var bytes = [h1 & 255, (h1 >>> 8) & 255, (h1 >>> 16) & 255, (h1 >>> 24) & 255, h2 & 255];
   var raw = licB32(bytes).slice(0, 8);
   return raw.slice(0, 4) + "-" + raw.slice(4, 8);
 }
+
 // lastSeen only moves forward, so setting the phone clock back does not hand out a new trial.
 function licState() {
   var st = licRead();
-  if (!st.device) st.device = licNewDevice();
+  var fp = licNewDevice();
+  if (!st.device) st.device = fp;
+  else if (st.device !== fp) {
+    // codes issued before the device code became stable were signed over a random code: keep
+    // that one accepted for the phones that already have it, and move to the stable code
+    if (!st.deviceOld) st.deviceOld = st.device;
+    st.device = fp;
+  }
   if (!st.firstRun) st.firstRun = today();
   if (!st.lastSeen || String(st.lastSeen) < today()) st.lastSeen = today();
   if (String(st.firstRun) > String(st.lastSeen)) st.firstRun = st.lastSeen;
@@ -4832,7 +4888,7 @@ function licActivate() {
   var input = (document.getElementById("lic-input") || {}).value || "";
   if (licClean(input).length !== LIC_CODE_LEN) return toast("الكود ناقص — انسخه كله من الرسالة");
   if (licClean(input).length > LIC_CODE_LEN) return toast("الكود زيادة — راجع الكود");
-  if (!licVerifyCode(input, st.device)) return toast("الكود مش صح — راجع الكود أو كود الجهاز");
+  if (!licVerifyCode(input, st.device) && !(st.deviceOld && licVerifyCode(input, st.deviceOld))) return toast("الكود مش صح — راجع الكود أو كود الجهاز");
   st.activatedAt = today();
   st.code = licClean(input);
   licWrite(st);

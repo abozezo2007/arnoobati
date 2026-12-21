@@ -1,4 +1,7 @@
-// v9 of the app's service worker.
+// v10 of the app's service worker.
+//   - CACHE renamed so the v9 cache is dropped on activate. v10 ships the cleanup: the thirteen
+//     superseded duplicate function definitions are gone (each name now has one definition), and
+//     the build is guarded against a stage length being typed into the code again.
 //   - CACHE renamed so the v8 cache is dropped on activate. v9 ships the stage-settings fix: every
 //     projected date (expected birth, expected weaning, palpation, buck rest) is worked out from
 //     the numbers in إعدادات المراحل each time it is drawn, so changing a stage moves the dates
@@ -22,7 +25,7 @@
 //     after this one lands on the first open instead of waiting on the browser's
 //     throttled update check. Offline still opens from cache.
 //   - Everything else stays cache-first with fill-on-miss.
-const CACHE = 'arnoobati-v9';
+const CACHE = 'arnoobati-v10';
 const ASSETS = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'icon-512-maskable.png'];
 
 self.addEventListener('install', e => {

@@ -1534,73 +1534,7 @@ function doeStates(doeId) {
     awaiting: !!(open && open["palpation"] === null),
   };
 }
-function getReminders() {
-  const _0x8de62f = void 0,
-    _0x3666f9 = [];
-  return (
-    data["matings"]["forEach"]((_0x4dd569) => {
-      const _0x1deaf6 = _0x8de62f,
-        _0xdefe4d = data["rabbits"]["find"]((_0x240d57) => _0x240d57["id"] === _0x4dd569["femaleId"]);
-      if (!_0xdefe4d) return;
-      if (_0x4dd569["palpation"] === null) {
-        const _0x2e0717 = -daysUntil(_0x4dd569["date"]);
-        let _0x398d03,
-          _0x4ae2fa,
-          _0x211134 = ![];
-        if (_0x2e0717 < 7)
-          ((_0x398d03 = addDays(_0x4dd569["date"], 7)),
-            (_0x4ae2fa = "الجس الأول من " + fmt(addDays(_0x4dd569["date"], 7)) + " إلى " + fmt(addDays(_0x4dd569["date"], 9))));
-        else {
-          if (_0x2e0717 <= 9) ((_0x398d03 = today()), (_0x211134 = _0x2e0717 === 9), (_0x4ae2fa = "الجس الأول الآن (7–9 أيام من التلقيح)"));
-          else {
-            if (_0x2e0717 < 12)
-              ((_0x398d03 = addDays(_0x4dd569["date"], 12)),
-                (_0x4ae2fa = "الجس الثاني من " + fmt(addDays(_0x4dd569["date"], 12)) + " إلى " + fmt(addDays(_0x4dd569["date"], 15))));
-            else
-              _0x2e0717 <= 15
-                ? ((_0x398d03 = today()), (_0x211134 = _0x2e0717 === 15), (_0x4ae2fa = "الجس الثاني الآن (12–15 يوم من التلقيح)"))
-                : ((_0x398d03 = today()), (_0x211134 = !![]), (_0x4ae2fa = "تجاوز موعد الجس — سجل: حمل مؤكد أو إعادة تلقيح"));
-          }
-        }
-        if (_0x211134 || daysUntil(_0x398d03) <= 2)
-          _0x3666f9["push"]({
-            urgent: _0x211134,
-            title: "جس الحمل: " + _0xdefe4d["name"],
-            date: _0x398d03,
-            txt: _0x4ae2fa,
-            mid: _0x4dd569["id"],
-            type: "palp",
-          });
-      }
-      if (_0x4dd569["palpation"] === "positive" && !_0x4dd569["birthDate"]) {
-        const _0x4cae4f = addDays(_0x4dd569["date"], 31);
-        if (daysUntil(_0x4cae4f) <= 3)
-          _0x3666f9["push"]({
-            urgent: daysUntil(_0x4cae4f) <= 0,
-            title: "ولادة متوقعة: " + _0xdefe4d["name"],
-            date: _0x4cae4f,
-            txt: "جهزي\x20عش\x20الولادة",
-            mid: _0x4dd569["id"],
-            type: "birth",
-          });
-      }
-      if (_0x4dd569["birthDate"] && !_0x4dd569["weaned"]) {
-        const _0x37ce26 = addDays(_0x4dd569["birthDate"], 30);
-        if (daysUntil(_0x37ce26) <= 3)
-          _0x3666f9["push"]({
-            urgent: daysUntil(_0x37ce26) <= 0,
-            title: "فطام خلفات: " + _0xdefe4d["name"],
-            date: _0x37ce26,
-            txt: (_0x4dd569["alive"] || 0) + " خلفة عمرهم 30 يوم",
-            mid: _0x4dd569["id"],
-            type: "wean",
-          });
-      }
-    }),
-    remindersForExtras(_0x3666f9),
-    _0x3666f9["sort"]((_0x5f3509, _0x4c11ec) => (_0x5f3509["date"] < _0x4c11ec["date"] ? -1 : 1))
-  );
-}
+
 function renderReport() {
   const _0x1aa67f = void 0,
     _0x4707e6 = document["getElementById"]("report-period"),
@@ -2029,16 +1963,7 @@ function saveRabbit() {
   } else data["rabbits"]["push"](Object["assign"]({ id: uid() }, _0x2dbdec));
   (closeModal("modal-rabbit"), save(), toast("تم\x20الحفظ\x20✓"));
 }
-function deleteRabbit(_0x189471) {
-  if (roBlock()) return;
-  const _0x593188 = void 0;
-  if (!confirm("حذف هذا الأرنب وسجلاته؟")) return;
-  ((data["rabbits"] = data["rabbits"]["filter"]((_0x7a4afa) => _0x7a4afa["id"] !== _0x189471)),
-    (data["matings"] = data["matings"]["filter"]((_0x1d9e6b) => _0x1d9e6b["femaleId"] !== _0x189471)),
-    closeModal("modal-detail"),
-    save(),
-    toast("تم\x20الحذف"));
-}
+
 function openDetail(_0x15acf8) {
   const _0x3cef5a = void 0,
     _0x1523c3 = data["rabbits"]["find"]((_0x1996da) => _0x1996da["id"] === _0x15acf8);
@@ -2141,41 +2066,8 @@ function deleteMating(_0x389624) {
     save(),
     toast("تم\x20الحذف"));
 }
-function openMating(_0x390037) {
-  const _0x1fd5f8 = void 0;
-  ((document["getElementById"]("m-female")["value"] = _0x390037), (document["getElementById"]("m-date")["value"] = today()));
-  const _0x4e1e8d = data["rabbits"]["filter"]((_0x1def18) => _0x1def18["sex"] === "male");
-  ((document["getElementById"]("m-male")["innerHTML"] =
-    '<option value="">— بدون تحديد —</option>' +
-    _0x4e1e8d["map"]((_0x32459b) => '<option value="'["concat"](_0x32459b["id"], "\x22>")["concat"](_0x32459b["name"], "</option>"))["join"]("")),
-    closeModal("modal-detail"),
-    openModal("modal-mating"));
-}
-function saveMating() {
-  if (roBlock()) return;
-  const _0x2a9032 = void 0,
-    _0x6d1d3a = document["getElementById"]("m-female")["value"],
-    _0x33965e = document["getElementById"]("m-date")["value"];
-  if (!_0x33965e) {
-    toast("اختار تاريخ التلقيح");
-    return;
-  }
-  (data["matings"]["push"]({
-    id: uid(),
-    femaleId: _0x6d1d3a,
-    maleId: document["getElementById"]("m-male")["value"] || null,
-    date: _0x33965e,
-    palpation: null,
-    birthDate: null,
-    alive: 0,
-    dead: 0,
-    weaned: ![],
-    weanDate: null,
-  }),
-    closeModal("modal-mating"),
-    save(),
-    toast("تم تسجيل التلقيح ✓"));
-}
+
+
 function openPalpation(_0x1afd35) {
   const _0x28b099 = void 0;
   ((document["getElementById"]("p-id")["value"] = _0x1afd35), closeModal("modal-detail"), openModal("modal-palp"));
@@ -2216,13 +2108,7 @@ function saveBirth() {
     save(),
     toast("تم\x20تسجيل\x20الولادة\x20✓"));
 }
-function markWeaned(_0x30108c) {
-  if (roBlock()) return;
-  const _0x4ccf68 = void 0,
-    _0x2a53b4 = data["matings"]["find"]((_0x3b0cf6) => _0x3b0cf6["id"] === _0x30108c);
-  if (!_0x2a53b4) return;
-  ((_0x2a53b4["weaned"] = !![]), (_0x2a53b4["weanDate"] = today()), closeModal("modal-detail"), save(), toast("تم تسجيل الفطام ✓"));
-}
+
 // One backup, three ways out, best first: a real "save as" dialog where the browser has the File
 // System Access API, then the share sheet (Drive is right there on Android), then the old download.
 // Called straight from the button's click, so the browser still counts it as a user gesture, and a
@@ -2299,27 +2185,7 @@ function exportWithDownload(json, name) {
   a["click"]();
   toast("تم تصدير النسخة ✓");
 }
-function importData(el) {
-  if (!FREE_IMPORT && roBlock()) return;
-  const _0x22a611 = void 0,
-    _0x3932e2 = ((el || document["getElementById"]("import-file")) || { files: [] })["files"][0];
-  if (!_0x3932e2) {
-    toast("اختار\x20ملف\x20النسخة\x20الاحتياطية");
-    return;
-  }
-  const _0x4bd08d = new FileReader();
-  ((_0x4bd08d["onload"] = () => {
-    const _0xecdc4e = _0x22a611;
-    try {
-      const _0x26a50f = JSON["parse"](_0x4bd08d["result"]);
-      if (!_0x26a50f || !Array.isArray(_0x26a50f["rabbits"]) || !Array.isArray(_0x26a50f["matings"])) throw 0;
-      ((data = _0x26a50f), licAdopt(data), (roBypass = licReadOnly()), save(), (roBypass = ![]), toast("تم\x20الاستيراد\x20✓"));
-    } catch (_0x3fe870) {
-      toast("الملف غير صالح");
-    }
-  }),
-    _0x4bd08d["readAsText"](_0x3932e2));
-}
+
 function openMortal(_0x19d09d) {
   const _0x2e37c2 = void 0;
   ((document["getElementById"]("d-id")["value"] = _0x19d09d), (document["getElementById"]("d-count")["value"] = ""));
@@ -2872,15 +2738,6 @@ function sumAmounts(list) {
     return a + num(e.amount);
   }, 0);
 }
-// A positive net means money owed in the account's own direction:
-// supplier -> I owe him; customer -> he owes me.
-function accountNet(acc) {
-  var net = num(acc.opening);
-  arr("ledger").forEach(function (l) {
-    if (l && l.accountId === acc.id) net += l.kind === "paid" ? -num(l.amount) : num(l.amount);
-  });
-  return net;
-}
 function moneyTotals() {
   var dueToMe = 0, dueByMe = 0;
   arr("accounts").forEach(function (a) {
@@ -2911,57 +2768,7 @@ function renderHomeMoney() {
     '</div><div class="k">مستحق عليّ</div></div>';
 }
 
-function renderMoney() {
-  var box = document.getElementById("money-summary");
-  if (!box) return;
-  var t = moneyTotals();
-  box.innerHTML =
-    '<div class="money-grid">' +
-    '<div class="money-cell"><div class="v">' + money(sumAmounts(expensesThisMonth())) + '</div><div class="k">مصاريف الشهر</div></div>' +
-    '<div class="money-cell"><div class="v">' + money(sumAmounts(arr("expenses"))) + '</div><div class="k">إجمالي المصاريف</div></div>' +
-    '<div class="money-cell"><div class="v">' + money(t.dueToMe) + '</div><div class="k">مستحق لي</div></div>' +
-    '<div class="money-cell' + (t.dueByMe > 0 ? " warn" : "") + '"><div class="v">' + money(t.dueByMe) + '</div><div class="k">مستحق عليّ</div></div>' +
-    "</div>";
 
-  var expList = arr("expenses").slice().sort(byDateDesc);
-  var eBox = document.getElementById("expenses-list");
-  if (eBox)
-    eBox.innerHTML = expList.length
-      ? expList
-          .map(function (e) {
-            var acc = e.accountId ? byId("accounts", e.accountId) : null;
-            return (
-              '<div class="row-item" onclick="openExpense(\'' + e.id + '\')">' +
-              '<div class="grow"><div class="t">' + esc(catLabel(e.cat)) +
-              ' <span class="chip-cat">' + fmt(e.date) + "</span></div>" +
-              '<div class="s">' + (e.note ? esc(e.note) : "—") + (acc ? " · " + esc(acc.name) : "") + "</div></div>" +
-              '<div class="amt out">' + money(e.amount) + "</div></div>"
-            );
-          })
-          .join("")
-      : '<div class="empty">لا توجد مصاريف مسجلة بعد.</div>';
-
-  var accList = arr("accounts").slice().sort(function (a, b) {
-    return String(a.name || "") < String(b.name || "") ? -1 : 1;
-  });
-  var aBox = document.getElementById("accounts-list");
-  if (aBox)
-    aBox.innerHTML = accList.length
-      ? accList
-          .map(function (a) {
-            var b = balanceOf(a);
-            return (
-              '<div class="row-item" onclick="openAccount(\'' + a.id + '\')">' +
-              '<div class="grow"><div class="t">' + esc(a.name) + ' <span class="chip-ok">' +
-              (a.kind === "customer" ? "عميل" : "مورد") + "</span></div>" +
-              '<div class="s">' + (a.phone ? esc(a.phone) : "—") + "</div></div>" +
-              '<div class="amt ' + b.cls + '">' + b.txt + "</div></div>"
-            );
-          })
-          .join("") +
-        '<div class="btn-row"><button class="btn secondary" onclick="openLedger()">+ حركة على حساب</button></div>'
-      : '<div class="empty">لا توجد حسابات بعد. أضف موردًا أو عميلًا.</div>';
-}
 
 // How much of an item the herd burns per day: measured from the "out" moves of the last 30 days,
 // and his own figure when he sets one. Days left = what is in the store divided by that.
@@ -3076,17 +2883,7 @@ function renderMore() {
   }
 }
 
-function setMoneyTab(t) {
-  MONEY_TAB = t;
-  var e = document.getElementById("money-expenses");
-  var a = document.getElementById("money-accounts");
-  var be = document.getElementById("seg-expenses");
-  var ba = document.getElementById("seg-accounts");
-  if (e) e.classList.toggle("hidden", t !== "expenses");
-  if (a) a.classList.toggle("hidden", t !== "accounts");
-  if (be) be.classList.toggle("active", t === "expenses");
-  if (ba) ba.classList.toggle("active", t === "accounts");
-}
+
 
 // ---------------------------------------------------------------- reminders from the new data
 function remindersForExtras(out) {
@@ -3137,40 +2934,8 @@ function fillAccounts(sel, val) {
       })
       .join("");
 }
-function openExpense(id) {
-  var e = id ? byId("expenses", id) : null;
-  document.getElementById("expense-form-title").textContent = e ? "تعديل مصروف" : "مصروف جديد";
-  document.getElementById("e-id").value = e ? e.id : "";
-  document.getElementById("e-date").value = e ? e.date || today() : today();
-  fillCats(document.getElementById("e-cat"), e ? e.cat : "feed");
-  document.getElementById("e-amount").value = e ? e.amount : "";
-  fillAccounts(document.getElementById("e-account"), e ? e.accountId : "");
-  document.getElementById("e-note").value = e ? e.note || "" : "";
-  document.getElementById("e-delete").classList.toggle("hidden", !e);
-  openModal("modal-expense");
-}
-function saveExpense() {
-  if (roBlock()) return;
-  var id = document.getElementById("e-id").value;
-  var date = document.getElementById("e-date").value;
-  var amount = num(document.getElementById("e-amount").value);
-  if (!date) return toast("اختار التاريخ");
-  if (amount <= 0) return toast("اكتب المبلغ");
-  var rec = {
-    date: date,
-    cat: document.getElementById("e-cat").value,
-    amount: amount,
-    accountId: document.getElementById("e-account").value || null,
-    note: document.getElementById("e-note").value.trim(),
-  };
-  if (id) {
-    var e = byId("expenses", id);
-    if (e) Object.assign(e, rec);
-  } else pushTo("expenses", Object.assign({ id: uid() }, rec));
-  closeModal("modal-expense");
-  save();
-  toast("تم الحفظ ✓");
-}
+
+
 function deleteExpense() {
   if (roBlock()) return;
   var id = document.getElementById("e-id").value;
@@ -3928,52 +3693,8 @@ function activeBatches() {
     return b && !b.closed;
   });
 }
-function renderFattening() {
-  var box = document.getElementById("fat-list");
-  if (!box) return;
-  var list = arr("fattening").slice().sort(byDateDesc);
-  box.innerHTML = list.length
-    ? list
-        .map(function (b) {
-          var mother = b.motherId ? findRabbit(b.motherId) : null;
-          var age = b.date ? -daysUntil(b.date) : 0;
-          return (
-            '<div class="row-item' + (b.closed ? " closed" : "") + '">' +
-            '<div class="grow" onclick="openBatch(\'' + b.id + '\')">' +
-            '<div class="t">دفعة ' + (mother ? esc(mother.name) : "تسمين") +
-            (b.closed ? ' <span class="chip-ok">مقفولة</span>' : ' <span class="chip-cat">' + age + " يوم</span>") + "</div>" +
-            '<div class="s">' + fmt(b.date) + " · " + b.count + " قائم" +
-            (num(b.diedCount) ? " · " + b.diedCount + " نافق" : "") +
-            (num(b.soldCount) ? " · " + b.soldCount + " متباع" : "") + "</div></div>" +
-            (b.closed ? "" : '<button class="btn small" onclick="openBatch(\'' + b.id + '\')">إجراء</button>') +
-            "</div>"
-          );
-        })
-        .join("")
-    : '<div class="empty">لا توجد دفعات تسمين. أول فطام بيفتح دفعة لوحده.</div>';
-  var hub = document.getElementById("hub-fat");
-  if (hub) {
-    var active = list.filter(function (b) { return !b.closed; });
-    var head = active.reduce(function (a, b) { return a + num(b.count); }, 0);
-    hub.textContent = active.length
-      ? active.length + (active.length === 1 ? " دفعة" : " دفعات") + " · " + head + " قائم"
-      : "لا توجد دفعات";
-  }
-}
-function openBatch(batchId) {
-  var b = byId("fattening", batchId);
-  if (!b) return;
-  var mother = b.motherId ? findRabbit(b.motherId) : null;
-  document.getElementById("bt-id").value = batchId;
-  document.getElementById("bt-title").textContent = mother ? "دفعة " + mother.name : "دفعة تسمين";
-  document.getElementById("bt-info").textContent =
-    fmt(b.date) + " · القائم " + b.count + " · نافق " + num(b.diedCount) +
-    (b.closed ? " · مقفولة" : " · عمرها " + (-daysUntil(b.date)) + " يوم");
-  document.getElementById("bt-qty").value = b.count;
-  document.getElementById("bt-amount").value = "";
-  document.getElementById("bt-sex").value = "female";
-  openModal("modal-batch");
-}
+
+
 function batchAction(kind) {
   if (roBlock()) return;
   var b = byId("fattening", document.getElementById("bt-id").value);
@@ -4144,8 +3865,9 @@ function renderReminders() {
     .join("");
 }
 
-// ---------------------------------------------------------------- overrides of earlier definitions
-// A later function declaration in the same scope wins, so these replace the originals.
+// ---------------------------------------------------------------- reminders, money and fattening handlers
+// Every function in this file is now defined once: the earlier copies that this section used to
+// override have been removed, so what is written here is what runs.
 
 function getReminders() {
   var st = stages();

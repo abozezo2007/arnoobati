@@ -8,6 +8,13 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#1b5e20">
 <title>ارنوباتي</title>
+<script>
+/* ================== إعداد واحد بس ==================
+   رابط تطبيق Apps Script اللي بيثبّت بداية التجربة (ملف Code.gs).
+   الصق رابط النشر هنا بين علامتي التنصيص، وبعد كده احفظ الملف وانشره.
+   لو سبته فاضي، التطبيق بيشتغل عادي من غير الخدمة دي. */
+var ANCHOR_URL = "https://script.google.com/macros/s/AKfycbyio_J8WpO9Ci4JK7T8eBxZronFAroNgKywqP03Rq6GMbI-PhiXnvbC5NsErIbF2Z_yFw/exec";
+</script>
 <style>
 :root { --primary:#1b5e20; --bg:#f1f8e9; --card:#ffffff; --text:#1b1b1b; --muted:#666666; --border:#e0e0e0; --input-bg:#ffffff; }
 body.dark { --bg:#141a14; --card:#20261f; --text:#eeeeee; --muted:#9aa39a; --border:#39413a; --input-bg:#272e27; }
@@ -177,7 +184,7 @@ body.dark .badge.arch { background: #37474f; color: #cfd8dc; }
    edge and could not be scrolled to. Starting at the top and letting the auto margins centre it
    only when it fits keeps the whole card reachable on every screen. */
 .lic-gate>.lic-card,.welcome-gate>.lic-card{margin-top:auto;margin-bottom:auto}
-.lic-gate.shown,body.lic-locked .lic-gate{display:flex}
+.lic-gate.shown{display:flex}
 .lic-card{width:100%;max-width:420px;background:var(--card,#fff);border-radius:18px;padding:20px;
   box-shadow:0 10px 30px rgba(0,0,0,.14);text-align:right}
 .lic-logo{font-size:40px;text-align:center;line-height:1}
@@ -194,6 +201,11 @@ body.dark .badge.arch { background: #37474f; color: #cfd8dc; }
   word-break:break-all;margin-bottom:0}
 .lic-card .btn{width:100%;margin-top:10px}
 .lic-note{font-size:12px;color:var(--muted,#6b7a6b);text-align:center;margin-top:12px}
+/* read-only state: the trial is over, so nothing new can be written */
+.ro-bar{background:#fff4e5;border:1px solid #ffcc80;border-radius:14px;padding:11px 13px;margin-bottom:12px}
+.ro-bar .ro-txt{font-size:13px;line-height:1.9;color:#7a3e00;text-align:center}
+.ro-bar button{width:100%;margin-top:8px;background:#7a3e00;color:#fff;border:0;border-radius:11px;
+  padding:11px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .lic-clock{background:#fff4e5;border:1px solid #ffcc80;border-radius:12px;padding:10px 12px;
   font-size:12.5px;line-height:1.9;color:#7a3e00;text-align:center;margin:0 0 12px}
 .lic-keep{font-size:11.5px;color:var(--muted,#6b7a6b);line-height:1.8;text-align:center;margin:6px 0 0}
@@ -346,6 +358,12 @@ body.dark .chip-days { background: #1b3d1e; color: #a5d6a7; }
 </header>
 
 <main>
+  <!-- وضع القراءة فقط: التجربة خلصت ومحصلش تفعيل -->
+  <div id="ro-bar" class="ro-bar hidden">
+    <div class="ro-txt">التجربة خلصت — بياناتك كلها محفوظة وسليمة، والتطبيق شغال للقراءة فقط.</div>
+    <button onclick="openLicence()">🔑 إدخال كود التفعيل</button>
+  </div>
+
   <!-- الصفحة الرئيسية -->
   <div id="page-home">
     <div class="stats six">
@@ -376,6 +394,7 @@ body.dark .chip-days { background: #1b3d1e; color: #a5d6a7; }
       <button class="btn small secondary" id="flt-male" onclick="setFilter('male')">الذكور</button>
       <button class="btn small secondary" id="flt-archived" onclick="setFilter('archived')">الأرشيف</button>
     </div>
+    <div id="free-note" class="stat-note hidden"></div>
     <div id="rabbits-list"></div>
   </div>
 
@@ -409,7 +428,21 @@ body.dark .chip-days { background: #1b3d1e; color: #a5d6a7; }
   <div id="page-backup" class="hidden">
     <div class="topbar"><h2>النسخ الاحتياطي والمزامنة</h2></div>
 
-    <div class="card">
+    <div class="card hidden" id="backup-lock">
+      <h3>🔒 النسخ الاحتياطي والمزامنة — النسخة الكاملة</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:8px;line-height:1.9">النسخ الاحتياطي (تصدير واستيراد ملف) والمزامنة مع جوجل درايف جزء من <b>النسخة الكاملة</b>.</p>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:8px;line-height:1.9">بياناتك اللي على الموبايل زي ما هي ومش هتتأثر، وفعّل النسخة الكاملة بكود التفعيل عشان تشغّل النسخ والمزامنة.</p>
+      <button class="btn" onclick="openLicence()">🔑 إدخال كود التفعيل</button>
+    </div>
+
+    <div class="card hidden" id="backup-import-card">
+      <h3>⬆️ استيراد نسخة احتياطية</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:8px;line-height:1.9">رجّع بياناتك من ملف نسخة احتياطية كنت صدّرته قبل كده.</p>
+      <input type="file" id="import-file-free" accept=".json,application/json">
+      <button class="btn" onclick="importData(document.getElementById('import-file-free'))">⬆️ استيراد من ملف</button>
+    </div>
+
+    <div class="card" id="backup-phone-card">
       <h3>📱 نسخة على الموبايل</h3>
       <p style="font-size:13px;color:#666;margin-bottom:8px">احفظ نسخة من سجلاتك كملف JSON على جهازك، وترجّعها في أي وقت من ملف.</p>
       <button class="btn" onclick="exportData()">⬇️ تصدير نسخة احتياطية</button>
@@ -421,7 +454,7 @@ body.dark .chip-days { background: #1b3d1e; color: #a5d6a7; }
       <div id="history-list"></div>
     </div>
 
-    <div class="card">
+    <div class="card" id="backup-drive-card">
       <div class="acc-head" id="sync-acc-head" onclick="toggleSyncCard()">
         <h3>☁️ المزامنة مع جوجل درايف</h3>
         <span class="acc-arrow" id="sync-acc-arrow">▾</span>
@@ -939,9 +972,9 @@ body.dark .chip-days { background: #1b3d1e; color: #a5d6a7; }
 
       <h3>٧. التجربة والتفعيل</h3>
       <ol>
-        <li>أول ٣٠ يوم مجانًا، من أول مرة تفتح فيها التطبيق.</li>
-        <li>باقي الأيام مكتوبة فوق تحت اسم التطبيق.</li>
-        <li>لما التجربة تخلص، هتظهرلك شاشة التفعيل.</li>
+        <li>التطبيق مجاني من أول يوم: سجّل براحتك من غير حد لعدد الأرانب، والنسخ الاحتياطي والمزامنة مع درايف في النسخة الكاملة.</li>
+        <li>بياناتك كلها على موبايلك، ومش بتتمسح ولا بتتخفي في أي حالة.</li>
+        <li>عداد التجربة (٣٠ يوم) مكتوب فوق تحت اسم التطبيق. لما يخلص، التطبيق بيفتح عادي وكل بياناتك بتتقرأ، بس الإضافة والتسجيل الجديد بيقفلوا لحد ما تفعّل النسخة الكاملة.</li>
         <li>دوس <b>«نسخ»</b> عند كود الجهاز، وبعدها <b>«ابعت كود الجهاز على واتساب»</b>.</li>
         <li>حوّل المبلغ فودافون كاش، وهيوصلك كود التفعيل.</li>
         <li>الصق الكود في خانة «كود التفعيل»، ودوس <b>«تفعيل النسخة الكاملة»</b>.</li>
@@ -954,6 +987,18 @@ body.dark .chip-days { background: #1b3d1e; color: #a5d6a7; }
       <p class="guide-hint">بيفتح ويتحفظ على موبايلك، وبيشتغل بعد كده بدون إنترنت.</p>
 
     </div>
+  </div>
+</div>
+
+<!-- النسخة المجانية: الحد الأقصى لعدد الأرانب -->
+<div id="modal-free" class="modal hidden" onclick="if(event.target===this)closeModal('modal-free')">
+  <div class="modal-body">
+    <h2 id="free-title">النسخة المجانية</h2>
+    <p id="free-msg" style="font-size:14px;line-height:2;margin-bottom:10px"></p>
+    <div class="btn-row">
+      <button class="btn" onclick="freeToLicence()">🔑 إدخال كود التفعيل</button>
+    </div>
+    <button class="btn secondary" onclick="closeModal('modal-free')">تمام</button>
   </div>
 </div>
 
@@ -1243,7 +1288,7 @@ function historyWrite(list) {
 }
 function pushHistory(reason) {
   var list = historyRead();
-  var snap = { at: new Date().toISOString(), count: recordCount(data), reason: reason || "", data: data };
+  var snap = { at: new Date().toISOString(), count: recordCount(data), reason: reason || "", data: licStampDoc(data) };
   if (list.length && JSON.stringify(list[0].data) === JSON.stringify(snap.data)) {
     list[0].at = snap.at;
     historyWrite(list);
@@ -1291,17 +1336,32 @@ function toggleSyncCard() {
   paintBackupUi();
 }
 function restoreHistory(i) {
+  if (roBlock()) return;
   var list = historyRead();
   var s = list[i];
   if (!s || !s.data) return toast("النسخة دي مش موجودة");
   if (!confirm("هترجع البيانات لنسخة " + historyDate(s.at) + " (" + num(s.count) + " سجل). الاسترجاع هيستبدل اللي موجود دلوقتي. متابعة؟")) return;
   pushHistory("before-restore");
   data = s.data;
+  licAdopt(data);
   save();
+  licPaint();
   renderHistory();
   toast("تم الاسترجاع ✓");
 }
+// set only while a restore is writing in the read-only state (free import)
+var roBypass = false;
 function save() {
+  // read-only state: write nothing, and put the stored document back so the screen can never show
+  // a record that was not saved
+  if (licReadOnly() && !roBypass) {
+    var keep = loadData();
+    if (keep && keep["ok"]) data = keep["data"];
+    render();
+    toast("التجربة خلصت — التطبيق للقراءة فقط");
+    return;
+  }
+  licStampDoc(data);
   try {
     localStorage["setItem"](KEY, JSON["stringify"](data));
   } catch (e) {
@@ -1351,7 +1411,7 @@ let filter = "all",
   backTimer = null,
   navHistoryReady = ![];
 function showPage(page, keepHistory) {
-  if (page === "backup") setTimeout(function () { renderHistory(); paintBackupUi(); }, 0);
+  if (page === "backup") setTimeout(function () { renderHistory(); paintBackupUi(); paintFreeUi(); }, 0);
   if (page === "support") setTimeout(renderSupport, 0);
   for (var _pi = 0; _pi < PAGES.length; _pi++) {
     var _pp = PAGES[_pi];
@@ -1916,12 +1976,17 @@ function render() {
     renderFattening(),
     renderRankings(),
     renderReminders());
+  paintFreeUi();
 }
 function setFilter(_0x45b811) {
   ((filter = _0x45b811), render());
 }
 function openRabbitForm(_0x41b628) {
   const _0x246edb = void 0;
+  // read-only state: the add and edit forms are writes, so they say so instead of opening
+  if (roBlock()) return;
+  // free tier: no room for a new animal of either sex, so do not open an empty form
+  if (!_0x41b628 && licFree() && freeFull("female") && freeFull("male")) { openFreeLimit("both"); return; }
   ((document["getElementById"]("rabbit-form-title")["textContent"] = _0x41b628 ? "تعديل أرنب" : "إضافة أرنب"),
     (document["getElementById"]("r-id")["value"] = _0x41b628 || ""));
   const _0x153d20 = _0x41b628 ? data["rabbits"]["find"]((_0x534df2) => _0x534df2["id"] === _0x41b628) : null;
@@ -1933,6 +1998,7 @@ function openRabbitForm(_0x41b628) {
     openModal("modal-rabbit"));
 }
 function saveRabbit() {
+  if (roBlock()) return;
   const _0xabb76b = void 0,
     _0x5d0a6f = document["getElementById"]("r-id")["value"],
     _0x891643 = document["getElementById"]("r-name")["value"]["trim"]();
@@ -1948,11 +2014,23 @@ function saveRabbit() {
   };
   if (_0x5d0a6f) {
     const _0x1c7f00 = data["rabbits"]["find"]((_0x4bd9d3) => _0x4bd9d3["id"] === _0x5d0a6f);
+    // free tier: turning a buck into a doe (or the other way) must not push that side over its cap
+    if (licFree() && _0x1c7f00 && _0x1c7f00["sex"] !== _0x2dbdec["sex"] && freeFull(_0x2dbdec["sex"])) {
+      closeModal("modal-rabbit");
+      openFreeLimit(_0x2dbdec["sex"]);
+      return;
+    }
     Object["assign"](_0x1c7f00, _0x2dbdec);
+  } else if (licFree() && freeFull(_0x2dbdec["sex"])) {
+    // free tier: the herd is full for this sex, so the animal is not added — nothing is deleted
+    closeModal("modal-rabbit");
+    openFreeLimit(_0x2dbdec["sex"]);
+    return;
   } else data["rabbits"]["push"](Object["assign"]({ id: uid() }, _0x2dbdec));
   (closeModal("modal-rabbit"), save(), toast("تم\x20الحفظ\x20✓"));
 }
 function deleteRabbit(_0x189471) {
+  if (roBlock()) return;
   const _0x593188 = void 0;
   if (!confirm("حذف هذا الأرنب وسجلاته؟")) return;
   ((data["rabbits"] = data["rabbits"]["filter"]((_0x7a4afa) => _0x7a4afa["id"] !== _0x189471)),
@@ -2055,6 +2133,7 @@ function openDetail(_0x15acf8) {
   appendArchiveSection(_0x1523c3["id"]);
 }
 function deleteMating(_0x389624) {
+  if (roBlock()) return;
   const _0x275ddb = void 0;
   if (!confirm("حذف سجل التلقيح ده؟")) return;
   ((data["matings"] = data["matings"]["filter"]((_0x3bb19f) => _0x3bb19f["id"] !== _0x389624)),
@@ -2073,6 +2152,7 @@ function openMating(_0x390037) {
     openModal("modal-mating"));
 }
 function saveMating() {
+  if (roBlock()) return;
   const _0x2a9032 = void 0,
     _0x6d1d3a = document["getElementById"]("m-female")["value"],
     _0x33965e = document["getElementById"]("m-date")["value"];
@@ -2101,6 +2181,7 @@ function openPalpation(_0x1afd35) {
   ((document["getElementById"]("p-id")["value"] = _0x1afd35), closeModal("modal-detail"), openModal("modal-palp"));
 }
 function savePalpation() {
+  if (roBlock()) return;
   const _0x317cb7 = void 0,
     _0x5e99e8 = data["matings"]["find"]((_0x5e645e) => _0x5e645e["id"] === document["getElementById"]("p-id")["value"]);
   if (!_0x5e99e8) return;
@@ -2118,6 +2199,7 @@ function openBirth(_0x2580b2) {
     openModal("modal-birth"));
 }
 function saveBirth() {
+  if (roBlock()) return;
   const _0x218f4c = void 0,
     _0x5645d1 = data["matings"]["find"]((_0x24c31a) => _0x24c31a["id"] === document["getElementById"]("b-id")["value"]);
   if (!_0x5645d1) return;
@@ -2135,6 +2217,7 @@ function saveBirth() {
     toast("تم\x20تسجيل\x20الولادة\x20✓"));
 }
 function markWeaned(_0x30108c) {
+  if (roBlock()) return;
   const _0x4ccf68 = void 0,
     _0x2a53b4 = data["matings"]["find"]((_0x3b0cf6) => _0x3b0cf6["id"] === _0x30108c);
   if (!_0x2a53b4) return;
@@ -2145,7 +2228,7 @@ function markWeaned(_0x30108c) {
 // Called straight from the button's click, so the browser still counts it as a user gesture, and a
 // cancel is treated as a cancel — nothing throws and no button is left spinning.
 function exportData() {
-  var json = JSON["stringify"](data, null, 2);
+  var json = JSON["stringify"](licStampDoc(data), null, 2);
   var name = "rabbit-farm-backup-" + today() + ".json";
   if (exportWithPicker(json, name)) return;
   if (exportWithShare(json, name)) return;
@@ -2216,9 +2299,10 @@ function exportWithDownload(json, name) {
   a["click"]();
   toast("تم تصدير النسخة ✓");
 }
-function importData() {
+function importData(el) {
+  if (!FREE_IMPORT && roBlock()) return;
   const _0x22a611 = void 0,
-    _0x3932e2 = document["getElementById"]("import-file")["files"][0];
+    _0x3932e2 = ((el || document["getElementById"]("import-file")) || { files: [] })["files"][0];
   if (!_0x3932e2) {
     toast("اختار\x20ملف\x20النسخة\x20الاحتياطية");
     return;
@@ -2229,7 +2313,7 @@ function importData() {
     try {
       const _0x26a50f = JSON["parse"](_0x4bd08d["result"]);
       if (!_0x26a50f || !Array.isArray(_0x26a50f["rabbits"]) || !Array.isArray(_0x26a50f["matings"])) throw 0;
-      ((data = _0x26a50f), save(), toast("تم\x20الاستيراد\x20✓"));
+      ((data = _0x26a50f), licAdopt(data), (roBypass = licReadOnly()), save(), (roBypass = ![]), toast("تم\x20الاستيراد\x20✓"));
     } catch (_0x3fe870) {
       toast("الملف غير صالح");
     }
@@ -2243,6 +2327,7 @@ function openMortal(_0x19d09d) {
   ((document["getElementById"]("d-stage")["value"] = _0x4b5f78 && _0x4b5f78["weaned"] ? "after" : "nursing"), openModal("modal-mortal"));
 }
 function saveMortality() {
+  if (roBlock()) return;
   const _0x188f8b = void 0,
     _0x178259 = data["matings"]["find"]((_0x3974dd) => _0x3974dd["id"] === document["getElementById"]("d-id")["value"]);
   if (!_0x178259) return;
@@ -2374,6 +2459,7 @@ function openLitterForm(_0x1c66bb) {
     openModal("modal-litter"));
 }
 function saveLitter() {
+  if (roBlock()) return;
   const _0x47682a = void 0,
     _0x121459 = document["getElementById"]("l-id")["value"],
     _0x53bcd2 = document["getElementById"]("l-mother")["value"],
@@ -2415,6 +2501,7 @@ function saveLitter() {
   (closeModal("modal-litter"), save(), toast("تم الحفظ ✓"));
 }
 function deleteLitter(_0x2c15d6) {
+  if (roBlock()) return;
   const _0x4cc0a5 = void 0;
   if (!confirm("حذف سجل الخلفات ده؟")) return;
   ((data["matings"] = data["matings"]["filter"]((_0x36d61e) => _0x36d61e["id"] !== _0x2c15d6)), save(), toast("تم الحذف"));
@@ -2432,6 +2519,7 @@ const G_SCOPE = "https://www.googleapis.com/auth/drive.appdata",
   G_BACKUP_PREFIX = "rabbit-farm-";
 function saveGClient() {
   const _0x4a93d2 = void 0;
+  if (licFree()) return freePaidNote();
   ((gCfg["clientId"] = document["getElementById"]("g-client")["value"]["trim"]()),
     localStorage["setItem"](G_KEY, JSON["stringify"](gCfg)),
     setGStatus("✓ تم حفظ المعرّف"));
@@ -2477,6 +2565,7 @@ function initTokenClient() {
 }
 function gSignIn() {
   const _0x49f8c8 = void 0;
+  if (licFree()) return freePaidNote();
   if (!gCfg["clientId"]) {
     toast("احفظ\x20معرّف\x20العميل\x20الأول");
     return;
@@ -2493,7 +2582,7 @@ function gSignIn() {
 }
 function scheduleG() {
   const _0x29cf8d = void 0;
-  if (!gToken || Date["now"]() > gTokenExp - 60000) return;
+  if (licFree() || !gToken || Date["now"]() > gTokenExp - 60000) return;
   (clearTimeout(scheduleG["t"]), (scheduleG["t"] = setTimeout(gBackup, 3000)));
 }
 async function gFetch(_0x1a1936, _0x1a2cc9) {
@@ -2519,7 +2608,7 @@ function gListBackups() {
     });
 }
 async function gBackup(force) {
-  if (!gToken) return;
+  if (!gToken || licFree()) return;
   var block = uploadBlockReason(data, force === true);
   if (block) {
     setGStatus("مش هرفع نسخة دلوقتي: " + block);
@@ -2563,6 +2652,7 @@ async function gBackup(force) {
   }
 }
 async function gRestore() {
+  if (licFree()) return freePaidNote();
   if (!gToken) {
     toast("سجل دخولك بجوجل الأول");
     return;
@@ -2581,7 +2671,9 @@ async function gRestore() {
     if (doc && doc["rabbits"]) {
       pushHistory("before-restore");
       data = doc;
+      licAdopt(data);
       save();
+      licPaint();
       setGStatus("✓ تمت الاستعادة من نسخة " + historyDate(file.modifiedTime));
       toast("تمت الاستعادة ✓");
     } else setGStatus("النسخة غير صالحة");
@@ -2590,6 +2682,7 @@ async function gRestore() {
   }
 }
 function wipeData() {
+  if (roBlock()) return;
   if (!confirm("مسح كل البيانات نهائيًا؟ لا يمكن التراجع!")) return;
   if (!confirm("متأكد؟ سجلات القطيع كلها هتتمسح.")) return;
   pushHistory("before-wipe");
@@ -3057,6 +3150,7 @@ function openExpense(id) {
   openModal("modal-expense");
 }
 function saveExpense() {
+  if (roBlock()) return;
   var id = document.getElementById("e-id").value;
   var date = document.getElementById("e-date").value;
   var amount = num(document.getElementById("e-amount").value);
@@ -3078,6 +3172,7 @@ function saveExpense() {
   toast("تم الحفظ ✓");
 }
 function deleteExpense() {
+  if (roBlock()) return;
   var id = document.getElementById("e-id").value;
   if (!id) return;
   if (!confirm("حذف المصروف ده؟")) return;
@@ -3103,6 +3198,7 @@ function openAccount(id) {
   openModal("modal-account");
 }
 function saveAccount() {
+  if (roBlock()) return;
   var id = document.getElementById("a-id").value;
   var name = document.getElementById("a-name").value.trim();
   if (!name) return toast("اكتب الاسم");
@@ -3122,6 +3218,7 @@ function saveAccount() {
   toast("تم الحفظ ✓");
 }
 function deleteAccount() {
+  if (roBlock()) return;
   var id = document.getElementById("a-id").value;
   if (!id) return;
   var n = arr("ledger").filter(function (l) {
@@ -3162,6 +3259,7 @@ function openLedger(accId) {
   openModal("modal-ledger");
 }
 function saveLedger() {
+  if (roBlock()) return;
   var sel = document.getElementById("ledger-account-select");
   var accId = sel && sel.value ? sel.value : document.getElementById("l-account").value;
   var amount = num(document.getElementById("lg-amount").value);
@@ -3205,6 +3303,7 @@ function openVacc(rabbitId, vaccId) {
   openModal("modal-vacc");
 }
 function saveVacc() {
+  if (roBlock()) return;
   var id = document.getElementById("v-id").value;
   var name = document.getElementById("v-name").value.trim();
   var date = document.getElementById("v-date").value;
@@ -3227,6 +3326,7 @@ function saveVacc() {
   toast("تم الحفظ ✓");
 }
 function deleteVacc() {
+  if (roBlock()) return;
   var id = document.getElementById("v-id").value;
   if (!id) return;
   if (!confirm("حذف التطعيم ده؟")) return;
@@ -3272,6 +3372,7 @@ function openItem(id) {
   openModal("modal-item");
 }
 function saveItem() {
+  if (roBlock()) return;
   var id = document.getElementById("it-id").value;
   var name = document.getElementById("it-name").value.trim();
   if (!name) return toast("اكتب اسم الصنف");
@@ -3292,6 +3393,7 @@ function saveItem() {
   toast("تم الحفظ ✓");
 }
 function deleteItem() {
+  if (roBlock()) return;
   var id = document.getElementById("it-id").value;
   if (!id) return;
   var n = arr("stockMoves").filter(function (m) {
@@ -3322,6 +3424,7 @@ function openMove(itemId, kind) {
   openModal("modal-move");
 }
 function saveMove() {
+  if (roBlock()) return;
   var itemId = document.getElementById("mv-item").value;
   var kind = document.getElementById("mv-kind").value;
   var it = byId("inventory", itemId);
@@ -3374,6 +3477,7 @@ function openMoves(itemId) {
   openModal("modal-moves");
 }
 function deleteMove(moveId, itemId) {
+  if (roBlock()) return;
   var m = byId("stockMoves", moveId);
   var it = byId("inventory", itemId);
   if (!m || !it) return;
@@ -3547,6 +3651,7 @@ function openSale(id) {
   openModal("modal-sale");
 }
 function saveSale() {
+  if (roBlock()) return;
   var id = document.getElementById("s-id").value;
   var date = document.getElementById("s-date").value;
   var amount = num(document.getElementById("s-amount").value);
@@ -3569,6 +3674,7 @@ function saveSale() {
   toast("تم الحفظ ✓");
 }
 function deleteSale() {
+  if (roBlock()) return;
   var id = document.getElementById("s-id").value;
   if (!id) return;
   if (!confirm("حذف الدخل ده؟")) return;
@@ -3593,6 +3699,7 @@ function openArchive(rabbitId) {
   openModal("modal-archive");
 }
 function saveArchive() {
+  if (roBlock()) return;
   var id = document.getElementById("ar-id").value;
   var r = findRabbit(id);
   if (!r) return;
@@ -3620,6 +3727,7 @@ function saveArchive() {
   toast(kind === "sold" ? "تم تسجيل البيع ✓" : "تم تسجيل النافق");
 }
 function unarchiveRabbit(rabbitId) {
+  if (roBlock()) return;
   var r = findRabbit(rabbitId);
   if (!r) return;
   if (!confirm("ترجّع «" + r.name + "» للقطيع النشط؟")) return;
@@ -3725,6 +3833,7 @@ function editMating(matingId) {
   openModal("modal-mating");
 }
 function saveMating() {
+  if (roBlock()) return;
   var femaleId = document.getElementById("m-female").value;
   var date = document.getElementById("m-date").value;
   if (!date) return toast("اختار تاريخ التلقيح");
@@ -3771,6 +3880,7 @@ function saveMating() {
 
 // ---------------------------------------------------------------- nest prep + weaning into a fattening batch
 function markNest(matingId) {
+  if (roBlock()) return;
   var m = byId("matings", matingId);
   if (!m) return;
   m.nestDate = today();
@@ -3781,6 +3891,7 @@ function remainingKits(m) {
   return Math.max(0, num(m.alive) - num(m.diedNursing) - num(m.diedAfter));
 }
 function markWeaned(matingId) {
+  if (roBlock()) return;
   var m = byId("matings", matingId);
   if (!m) return;
   if (m.weaned) return toast("مسجل مفطوم قبل كده");
@@ -3859,6 +3970,7 @@ function openBatch(batchId) {
   openModal("modal-batch");
 }
 function batchAction(kind) {
+  if (roBlock()) return;
   var b = byId("fattening", document.getElementById("bt-id").value);
   if (!b) return;
   var qty = num(document.getElementById("bt-qty").value);
@@ -3979,6 +4091,7 @@ function openStages() {
   openModal("modal-stages");
 }
 function saveStages() {
+  if (roBlock()) return;
   var next = {
     palp1: num(document.getElementById("sg-palp1").value),
     palp2: num(document.getElementById("sg-palp2").value),
@@ -4089,6 +4202,7 @@ function getReminders() {
 }
 
 function deleteRabbit(id) {
+  if (roBlock()) return;
   var r = findRabbit(id);
   if (!r) return;
   if (
@@ -4152,6 +4266,7 @@ function openExpense(id) {
   openModal("modal-expense");
 }
 function saveExpense() {
+  if (roBlock()) return;
   var id = document.getElementById("e-id").value;
   var date = document.getElementById("e-date").value;
   var amount = num(document.getElementById("e-amount").value);
@@ -4191,6 +4306,7 @@ function batchIncome(batchId) {
   return total;
 }
 function addBatchFeed() {
+  if (roBlock()) return;
   var id = document.getElementById("bt-id").value;
   var b = byId("fattening", id);
   if (!b) return;
@@ -4274,8 +4390,9 @@ function openBatch(batchId) {
 // The original import trusted the file: any JSON with two arrays replaced the document, even if the
 // rest of it was the wrong shape — and the next launch then hit the recovery screen. It also
 // overwrote the current data with no warning. Both are fixed here.
-function importData() {
-  var input = document.getElementById("import-file");
+function importData(el) {
+  if (!FREE_IMPORT && roBlock()) return;
+  var input = el || document.getElementById("import-file");
   var file = input && input.files ? input.files[0] : null;
   if (!file) return toast("اختار ملف النسخة الاحتياطية");
   var reader = new FileReader();
@@ -4301,7 +4418,10 @@ function importData() {
     if (!confirm("الاستيراد هيستبدل بياناتك الحالية ببيانات الملف. صدّر نسخة من بياناتك الأول لو مش متأكد. نكمل؟"))
       return;
     data = parsed;
+    licAdopt(data);
+    roBypass = licReadOnly();   // a restore is the one write the read-only state allows
     save();
+    roBypass = false;
     render();
     if (typeof licInit === "function") licInit();
     toast("تم الاستيراد ✓");
@@ -4708,9 +4828,205 @@ function licDaysLeft(st) {
   var left = LIC_TRIAL_DAYS - licDaysUsed(st);
   return left > 0 ? left : 0;
 }
-function licLocked() {
+// The app never locks. An unactivated phone runs the free copy from the first launch: the herd is
+// capped and backup plus Drive sync stay shut. When the 30-day trial counter runs out the app goes
+// read-only: it still opens and every record still reads, but nothing new can be written until a
+// code is entered. Nothing already recorded is ever removed or hidden.
+var FREE_FEMALES = 2;
+var FREE_MALES = 1;
+// One switch for the herd cap. Off: there is no cap anywhere, the free and trial herd is
+// unlimited. On: the cap applies during the 30-day trial (FREE_FEMALES / FREE_MALES), and once the
+// trial is over the app is read-only anyway.
+var CAP_IN_TRIAL = false;
+// One switch for import: true = a free user can restore their own backup file, even in the
+// read-only state; false = import stays part of the paid copy. Export is free either way.
+var FREE_IMPORT = false;
+
+// any unactivated phone: the cap and the backup lock
+function licFree() {
+  return !licActivated(licState());
+}
+// the trial is over and no code was entered: readable, not writable
+function licReadOnly() {
   var st = licState();
   return !licActivated(st) && licDaysLeft(st) <= 0;
+}
+// counts the herd the same way the home page does: an animal that left the herd (sold or dead)
+// keeps its record but does not hold a place in the free herd
+function freeHerd(sex) {
+  var list = (typeof data !== "undefined" && data && data.rabbits) || [];
+  var n = 0;
+  for (var i = 0; i < list.length; i++)
+    if (list[i] && list[i].sex === sex && !isArchived(list[i])) n++;
+  return n;
+}
+function freeLimit(sex) { return sex === "male" ? FREE_MALES : FREE_FEMALES; }
+// is the herd cap in force right now?
+function capOn() { return licFree() && (CAP_IN_TRIAL || licReadOnly()); }
+function freeFull(sex) { return capOn() && freeHerd(sex) >= freeLimit(sex); }
+// written out, because 1 and 2 do not read well as plain digits in Arabic
+function freeLimitLine() {
+  var f = FREE_FEMALES === 2 ? "أنثتين" : FREE_FEMALES + " إناث";
+  var m = FREE_MALES === 1 ? "ذكر واحد" : FREE_MALES === 2 ? "ذكرين" : FREE_MALES + " ذكور";
+  return f + " و" + m;
+}
+function openFreeNote(title, text) {
+  var t = document.getElementById("free-title");
+  if (t) t.textContent = title;
+  var el = document.getElementById("free-msg");
+  if (el) el.textContent = text;
+  openModal("modal-free");
+}
+// sex is "female", "male", or "both" when neither side has room left
+function openFreeLimit(sex) {
+  var what = sex === "male" ? "الذكور" : sex === "female" ? "الإناث" : "القطيع";
+  openFreeNote("النسخة المجانية", "في النسخة المجانية الحد الأقصى " + freeLimitLine() + ". " +
+    what + " وصلت للحد الأقصى، فمش هينفع تضيف حيوان جديد على النسخة المجانية. " +
+    "اللي مسجّل عندك كله زي ما هو ومفيش حاجة هتتمسح. فعّل النسخة الكاملة عشان تضيف بلا حدود.");
+}
+// the read-only state: the trial is over, so nothing new is written until a code is entered
+function openRoNote() {
+  openFreeNote("التجربة خلصت", "التجربة خلصت والتطبيق فتح على وضع القراءة فقط: كل بياناتك موجودة " +
+    "ومحفوظة ومش هتتمسح، وكل السجلات بتتقرأ عادي. الإضافة والتسجيل الجديد مقفولين لحد ما تفعّل " +
+    "النسخة الكاملة، وكود التفعيل بيرجّع كل حاجة على طول: تسجيل بلا حدود، ونسخ احتياطي، ومزامنة.");
+}
+// every button that would write a record asks here first
+function roBlock() {
+  if (!licReadOnly()) return false;
+  openRoNote();
+  return true;
+}
+function freeToLicence() {
+  closeModal("modal-free");
+  openLicence();
+}
+// what the activation screen says on any unactivated phone
+function freeLicenceText(st) {
+  st = st || licState();
+  var left = licDaysLeft(st);
+  if (left > 0)
+    return capOn()
+      ? "النسخة المجانية شغالة: لحد " + freeLimitLine() + "، ومن غير نسخ احتياطي ولا مزامنة مع " +
+        "درايف. وباقي " + left + " يوم من التجربة. بياناتك كلها زي ما هي — كود التفعيل بيشيل كل " +
+        "الحدود ويرجّع النسخ والمزامنة."
+      : "التجربة شغالة وكل حاجة مفتوحة ما عدا النسخ الاحتياطي والمزامنة مع درايف، وباقي " + left +
+        " يوم. كود التفعيل بيرجّع النسخ والمزامنة.";
+  return "التجربة خلصت والتطبيق فتح على وضع القراءة فقط: كل بياناتك موجودة ومحفوظة ومش هتتمسح. " +
+    "كود التفعيل بيرجّع كل حاجة على طول: تسجيل بلا حدود، ونسخ احتياطي، ومزامنة مع درايف.";
+}
+// The trial start travels inside the backup file. Clearing the app and restoring an old backup
+// therefore does not hand out a fresh 30 days: on restore the earlier of the two dates wins.
+function licFirstRunIn(doc) {
+  var v = doc && doc["licFirstRun"];
+  return typeof v === "string" && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(v) ? v : "";
+}
+// stamps the document with the earliest trial start this phone knows about
+function licStampDoc(doc) {
+  if (!doc || typeof doc !== "object") return doc;
+  var st = licRead();
+  var mine = st && st.firstRun ? String(st.firstRun) : "";
+  var there = licFirstRunIn(doc);
+  var keep = mine && (!there || mine < there) ? mine : there;
+  if (keep) doc["licFirstRun"] = keep;
+  return doc;
+}
+// takes the earlier trial start from a restored document; returns true when it moved
+function licAdopt(doc) {
+  var there = licFirstRunIn(doc);
+  if (!there) return false;
+  var st = licState();
+  if (st.firstRun && there >= String(st.firstRun)) return false;
+  st.firstRun = there;
+  licWrite(st);
+  return true;
+}
+// ---------------------------------------------------------------- trial anchor (Apps Script)
+// His sheet keeps the first date it ever saw this device code, so clearing the app does not hand
+// out a new 30 days. It never blocks the app and never shows an error: a missing, slow or offline
+// endpoint just leaves the app with the date it already has, and the next start asks again.
+var ANCHOR_KEY = "arnoobatiAnchor";     // the last answer: {date:"YYYY-MM-DD", at:"YYYY-MM-DD"}
+var ANCHOR_TIMEOUT = 6000;              // a slow answer must not hold anything up
+var ANCHOR_CB = "__arnoobatiAnchor";
+
+function anchorRead() {
+  try {
+    var v = JSON.parse(localStorage.getItem(ANCHOR_KEY) || "null");
+    return v && typeof v === "object" && !Array.isArray(v) ? v : {};
+  } catch (e) { return {}; }
+}
+function anchorWrite(date) {
+  try { localStorage.setItem(ANCHOR_KEY, JSON.stringify({ date: date, at: today() })); } catch (e) {}
+}
+// the earlier of this phone's trial start and the one the sheet remembers
+function anchorAdopt(date) {
+  var d = String(date || "").slice(0, 10);
+  if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(d)) return false;
+  var st = licState();
+  if (st.firstRun && d >= String(st.firstRun)) return false;
+  st.firstRun = d;
+  licWrite(st);
+  return true;
+}
+// A static page cannot read an Apps Script answer with fetch (the answer carries no CORS headers),
+// but a script tag is not restricted: the script answers callback({...}), which is JSONP.
+function anchorRun() {
+  if (!ANCHOR_URL || licActivated(licState())) return;
+  var st = licState();
+  var el = document.createElement("script");
+  var done = false;
+  var timer = setTimeout(finish, ANCHOR_TIMEOUT);
+  window[ANCHOR_CB] = function (res) {
+    try {
+      if (res && res.ok && res.firstSeen) {
+        anchorWrite(res.firstSeen);
+        if (anchorAdopt(res.firstSeen)) licPaint();
+      }
+    } catch (e) {}
+    finish();
+  };
+  function finish() {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    try { if (el.parentNode) el.parentNode.removeChild(el); } catch (e) {}
+  }
+  el.onerror = finish;
+  el.src = ANCHOR_URL + (ANCHOR_URL.indexOf("?") >= 0 ? "&" : "?") +
+    "code=" + encodeURIComponent(st.device) + "&callback=" + ANCHOR_CB + "&t=" + Date.now();
+  document.head.appendChild(el);
+}
+// every start: the cached answer first, so an offline start still counts it, then ask again
+function anchorStart() {
+  var cached = anchorRead();
+  if (cached && cached.date && anchorAdopt(cached.date)) licPaint();
+  anchorRun();
+}
+// backup, import and Drive sync are the paid copy's
+function freePaidNote() {
+  toast("النسخ الاحتياطي والمزامنة جزء من النسخة الكاملة");
+  return true;
+}
+function paintFreeUi() {
+  var free = licFree();
+  var lock = document.getElementById("backup-lock");
+  if (lock) lock.classList.toggle("hidden", !free);
+  var phone = document.getElementById("backup-phone-card");
+  if (phone) phone.classList.toggle("hidden", free);
+  var drive = document.getElementById("backup-drive-card");
+  if (drive) drive.classList.toggle("hidden", free);
+  var bar = document.getElementById("ro-bar");
+  if (bar) bar.classList.toggle("hidden", !licReadOnly());
+  var imp = document.getElementById("backup-import-card");
+  if (imp) imp.classList.toggle("hidden", !(free && FREE_IMPORT));
+  var note = document.getElementById("free-note");
+  if (note) {
+    if (!capOn() || licReadOnly()) { note.textContent = ""; note.classList.add("hidden"); }
+    else {
+      note.textContent = "النسخة المجانية: الإناث " + freeHerd("female") + " من " + FREE_FEMALES +
+        " · الذكور " + freeHerd("male") + " من " + FREE_MALES + " — النسخة الكاملة بلا حدود.";
+      note.classList.remove("hidden");
+    }
+  }
 }
 // The phone's clock is the customer's to move. lastSeen only ever moves forward, so the trial is
 // counted to the furthest date this phone has reported and setting the date back adds no days.
@@ -4782,8 +5098,10 @@ function welcomeInit() {
   var gate = document.getElementById("welcome-gate");
   if (!gate) return;
   var trial = document.getElementById("welcome-trial");
-  if (trial) trial.textContent = "نسختك التجريبية " + LIC_TRIAL_DAYS + " يوم بتبدأ من النهاردة";
-  if (hasUser() || licLocked()) { gate.classList.remove("shown"); return; }
+  if (trial) trial.textContent = CAP_IN_TRIAL
+    ? "التطبيق مجاني بحدود: لحد " + freeLimitLine() + "، والنسخ الاحتياطي والمزامنة في النسخة الكاملة"
+    : "التطبيق مجاني، والنسخ الاحتياطي والمزامنة في النسخة الكاملة";
+  if (hasUser()) { gate.classList.remove("shown"); return; }
   gate.classList.add("shown");
   var el = document.getElementById("welcome-name");
   if (el) setTimeout(function () { el.focus(); }, 150);
@@ -4813,7 +5131,8 @@ function licStatusText() {
   var st = licState();
   if (licActivated(st)) return "النسخة الكاملة مفعّلة ✓";
   var left = licDaysLeft(st);
-  return left > 0 ? "تجريبية · باقي " + left + " يوم · " + priceShort() : "التجربة خلصت · " + priceShort();
+  if (left > 0) return "النسخة المجانية · باقي " + left + " يوم من التجربة · " + priceShort();
+  return "التجربة خلصت · قراءة فقط · فعّل بـ " + priceShort();
 }
 function licPaint() {
   var st = licState();
@@ -4823,11 +5142,7 @@ function licPaint() {
   if (dc) dc.textContent = st.device;
   var msg = document.getElementById("lic-msg");
   if (msg)
-    msg.textContent = licActivated(st)
-      ? "النسخة الكاملة مفعّلة على الجهاز ده."
-      : licDaysLeft(st) > 0
-      ? "باقي " + licDaysLeft(st) + " يوم في النسخة التجريبية. تقدر تفعّل النسخة الكاملة في أي وقت بالكود."
-      : "النسخة التجريبية خلصت. فعّل النسخة الكاملة بكود التفعيل، وكل بياناتك زي ما هي.";
+    msg.textContent = licActivated(st) ? "النسخة الكاملة مفعّلة على الجهاز ده." : freeLicenceText(st);
   var clk = document.getElementById("lic-clock");
   if (clk) {
     var cl = licClockLine(st);
@@ -4839,7 +5154,7 @@ function licPaint() {
   var wa = document.getElementById("lic-wa");
   if (wa) wa.setAttribute("href", licWhatsAppLink());
   var close = document.getElementById("lic-close");
-  if (close) close.classList.toggle("hidden", licLocked());
+  if (close) close.classList.remove("hidden");
   var un = document.getElementById("lic-user-name");
   if (un) un.textContent = userName() || "—";
   var up = document.getElementById("lic-user-phone");
@@ -4847,16 +5162,17 @@ function licPaint() {
   var ub = document.getElementById("lic-user");
   if (ub) ub.classList.toggle("hidden", !hasUser());
   renderHistory();
+  paintFreeUi();
   var hn = document.getElementById("head-note");
   if (hn) hn.textContent = licActivated(st)
     ? "بياناتك محفوظة على جهازك فقط"
     : licDaysLeft(st) > 0
-      ? "التجربة باقي " + licDaysLeft(st) + " يوم · بياناتك على جهازك"
-      : "التجربة خلصت · فعّل النسخة الكاملة";
+      ? "النسخة المجانية · باقي " + licDaysLeft(st) + " يوم من التجربة"
+      : "التجربة خلصت · بياناتك محفوظة · قراءة فقط";
 }
 function licInit() {
+  document.body.classList.remove("lic-locked");
   licPaint();
-  document.body.classList.toggle("lic-locked", licLocked());
   welcomeInit();
 }
 function openLicence() {
@@ -4869,7 +5185,6 @@ function openLicence() {
   document.getElementById("lic-gate").classList.add("shown");
 }
 function closeLicence() {
-  if (licLocked()) return toast("فعّل النسخة الكاملة الأول");
   document.getElementById("lic-gate").classList.remove("shown");
 }
 function licCopyDevice() {
@@ -4893,8 +5208,10 @@ function licActivate() {
   st.code = licClean(input);
   licWrite(st);
   document.getElementById("lic-input").value = "";
-  licPaint();
   document.body.classList.remove("lic-locked");
+  licPaint();
+  paintFreeUi();
+  render();
   document.getElementById("lic-gate").classList.remove("shown");
   toast("تم تفعيل النسخة الكاملة ✓");
 }
@@ -4912,7 +5229,7 @@ function boot() {
   paintBackupUi();
   if (location["protocol"] === "file:")
     setGStatus("زر جوجل يشتغل بعد نشر التطبيق على رابط ويب — حاليًا استخدم الطريقة الاحتياطية تحت");
-  (fillThemeInputs(), renderWa(), setTimeout(licInit, 300), setTimeout(palpAlerts, 1500), setInterval(palpAlerts, 30 * 60 * 1000), render());
+  (fillThemeInputs(), renderWa(), setTimeout(licInit, 300), setTimeout(anchorStart, 1200), setTimeout(palpAlerts, 1500), setInterval(palpAlerts, 30 * 60 * 1000), render());
   if ("serviceWorker" in navigator) {
     var swHadController = !!navigator["serviceWorker"]["controller"];
     var swReloading = false;
@@ -4937,7 +5254,7 @@ function closeTopLayer() {
   var g = document.getElementById("guide-gate");
   if (g && g.classList.contains("shown")) { closeGuide(); return true; }
   var lg = document.getElementById("lic-gate");
-  if (lg && lg.classList.contains("shown") && !licLocked()) { closeLicence(); return true; }
+  if (lg && lg.classList.contains("shown")) { closeLicence(); return true; }
   return false;
 }
 window.appBack = function () {

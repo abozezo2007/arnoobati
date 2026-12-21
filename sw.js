@@ -1,4 +1,11 @@
-// v6 of the app's service worker.
+// v8 of the app's service worker.
+//   - CACHE renamed so the v7 cache is dropped on activate, which is what makes this build reach
+//     the phones. v8 ships the trial anchor: the app asks his Apps Script sheet for the first date
+//     it ever saw this device code and takes the earlier date, so clearing the app does not reset
+//     the 30 days. The endpoint URL lives in one constant at the top of index.html.
+//   - CACHE renamed so the v6 cache is dropped on activate, which is what makes the free-tier
+//     build reach the phones. v7 ships the free tier: the trial no longer locks the app, the herd
+//     is capped at 3 males and 2 females, and backup plus Drive sync wait for the activation code.
 //   - CACHE renamed so the v5 cache is dropped on activate. v6 ships the stable device code:
 //     the activation code is worked out from the phone and browser, so it comes back the same
 //     after the app is deleted and installed again from the same browser.
@@ -11,7 +18,7 @@
 //     after this one lands on the first open instead of waiting on the browser's
 //     throttled update check. Offline still opens from cache.
 //   - Everything else stays cache-first with fill-on-miss.
-const CACHE = 'arnoobati-v6';
+const CACHE = 'arnoobati-v8';
 const ASSETS = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'icon-512-maskable.png'];
 
 self.addEventListener('install', e => {

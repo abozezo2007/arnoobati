@@ -1,4 +1,8 @@
-// v8 of the app's service worker.
+// v9 of the app's service worker.
+//   - CACHE renamed so the v8 cache is dropped on activate. v9 ships the stage-settings fix: every
+//     projected date (expected birth, expected weaning, palpation, buck rest) is worked out from
+//     the numbers in إعدادات المراحل each time it is drawn, so changing a stage moves the dates
+//     that are still projections and leaves recorded dates alone.
 //   - CACHE renamed so the v7 cache is dropped on activate, which is what makes this build reach
 //     the phones. v8 ships the trial anchor: the app asks his Apps Script sheet for the first date
 //     it ever saw this device code and takes the earlier date, so clearing the app does not reset
@@ -18,7 +22,7 @@
 //     after this one lands on the first open instead of waiting on the browser's
 //     throttled update check. Offline still opens from cache.
 //   - Everything else stays cache-first with fill-on-miss.
-const CACHE = 'arnoobati-v8';
+const CACHE = 'arnoobati-v9';
 const ASSETS = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'icon-512-maskable.png'];
 
 self.addEventListener('install', e => {

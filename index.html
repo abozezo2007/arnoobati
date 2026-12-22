@@ -2373,8 +2373,11 @@ function deleteLitter(_0x2c15d6) {
   ((data["matings"] = data["matings"]["filter"]((_0x36d61e) => _0x36d61e["id"] !== _0x2c15d6)), save(), toast("تم الحذف"));
 }
 const G_KEY = "rabbitGoogleClient";
+// his own OAuth client, shipped in the build so nobody has to type it. A value saved on a device
+// still wins: the field in the app is what gets written here.
+const DEFAULT_CLIENT_ID = "809909032840-ishasbhit7af5uidknfkivc5u2k2k4qv.apps.googleusercontent.com";
 
-let gCfg = readJson(localStorage["getItem"](G_KEY), { clientId: "" }),
+let gCfg = readJson(localStorage["getItem"](G_KEY), { clientId: DEFAULT_CLIENT_ID }),
   gToken = null,
   gTokenExp = 0,
   gFileId = null,
@@ -2383,6 +2386,7 @@ let gCfg = readJson(localStorage["getItem"](G_KEY), { clientId: "" }),
 const G_SCOPE = "https://www.googleapis.com/auth/drive.appdata",
   G_FILENAME = "rabbit-farm-backup.json";
   G_BACKUP_PREFIX = "rabbit-farm-";
+if (!gCfg["clientId"]) gCfg["clientId"] = DEFAULT_CLIENT_ID;
 function saveGClient() {
   const _0x4a93d2 = void 0;
   if (licFree()) return freePaidNote();

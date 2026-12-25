@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -16,7 +16,12 @@
 var ANCHOR_URL = "https://script.google.com/macros/s/AKfycbyio_J8WpO9Ci4JK7T8eBxZronFAroNgKywqP03Rq6GMbI-PhiXnvbC5NsErIbF2Z_yFw/exec";
 </script>
 <style>
-:root { --primary:#1b5e20; --bg:#f1f8e9; --card:#ffffff; --text:#1b1b1b; --muted:#666666; --border:#e0e0e0; --input-bg:#ffffff; }
+:root { --primary:#1b5e20; --bg:#f1f8e9; --card:#ffffff; --text:#1b1b1b; --muted:#666666; --border:#e0e0e0; --input-bg:#ffffff;
+  /* The phone draws this app edge to edge, so the status bar sits ON TOP of the page and the
+     gesture bar sits on top of the tab bar. These two are the space they take; anything that has
+     to stay clear of them uses these instead of guessing a number. They read 0 on a screen that
+     is not edge to edge, so nothing moves on a phone that does not need it. */
+  --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); }
 body.dark { --bg:#141a14; --card:#20261f; --text:#eeeeee; --muted:#9aa39a; --border:#39413a; --input-bg:#272e27; }
 /* five font steps, applied with zoom so every px in the sheet grows together */
 body.font-1 { zoom: 0.90; }
@@ -25,10 +30,10 @@ body.font-3 { zoom: 1.06; }
 body.font-4 { zoom: 1.15; }
 body.font-5 { zoom: 1.25; }
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
-body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 90px; }
+body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: calc(90px + var(--sab)); }
 header { background-color: var(--primary);
   background-image: linear-gradient(180deg, rgba(255,255,255,.14), rgba(0,0,0,.22));
-  color: #fff; padding: 14px 14px 12px; text-align: center; position: sticky; top: 0; z-index: 10;
+  color: #fff; padding: calc(14px + var(--sat)) 14px 12px; text-align: center; position: sticky; top: 0; z-index: 10;
   box-shadow: 0 4px 12px rgba(0,0,0,.28); }
 header h1 { font-size: 20px; }
 header p { font-size: 12px; opacity: .85; margin-top: 4px; }
@@ -53,7 +58,7 @@ body.dark .stat .num { color: #fff; }
 .btn.small { width: auto; padding: 6px 12px; font-size: 13px; margin-top: 0; }
 .btn-row { display: flex; gap: 8px; margin-top: 10px; }
 .btn-row .btn { margin-top: 0; }
-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); display: flex; border-top: 1px solid var(--border); z-index: 20; }
+nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); display: flex; border-top: 1px solid var(--border); z-index: 20; padding-bottom: var(--sab); }
 nav button { flex: 1; padding: 9px 3px 8px; background: none; border: none; font-size: 12.5px; font-weight: 600;
   color: var(--muted); cursor: pointer; }
 nav button.active { color: var(--primary); font-weight: 800; }
@@ -81,8 +86,11 @@ label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 4px
 .reminder .r-title { font-weight: bold; font-size: 14px; }
 .reminder .r-date { font-size: 12px; color: #666; margin-top: 2px; }
 .empty { text-align: center; color: var(--muted); padding: 30px 10px; font-size: 14px; }
-.modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 50; display: flex; align-items: flex-end; }
-.modal-body { background: var(--card); width: 100%; max-height: 92vh; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 20px 16px 30px; }
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 50; display: flex; align-items: flex-end;
+  /* the status bar is drawn on top of the page, so the sheet starts below it and a little further */
+  padding-top: calc(var(--sat) + 8px); }
+.modal-body { background: var(--card); width: 100%; max-height: 92vh; max-height: min(92vh, 100%); overflow-y: auto;
+  border-radius: 20px 20px 0 0; padding: 20px 16px calc(30px + var(--sab)); }
 .modal-body h2 { font-size: 18px; margin-bottom: 14px; color: var(--primary); }
 body.dark .modal-body h2 { color: #fff; }
 .section-title { font-size: 15px; font-weight: bold; margin: 14px 0 8px; color: var(--text); }
@@ -179,7 +187,7 @@ body.dark .badge.arch { background: #37474f; color: #cfd8dc; }
 .filter-row .btn.small { padding: 6px 10px; font-size: 12px; }
 /* Stage 4 — activation gate and its button in المزيد */
 .lic-gate{position:fixed;inset:0;z-index:1200;display:none;align-items:flex-start;justify-content:center;
-  background:var(--bg,#f1f8e9);padding:18px;overflow:auto}
+  background:var(--bg,#f1f8e9);padding:calc(18px + var(--sat)) 18px calc(18px + var(--sab));overflow:auto}
 /* a card taller than the screen used to be centred, so its first line was cut off above the top
    edge and could not be scrolled to. Starting at the top and letting the auto margins centre it
    only when it fits keeps the whole card reachable on every screen. */
@@ -232,7 +240,7 @@ body.dark .badge.arch { background: #37474f; color: #cfd8dc; }
 
 /* ---- the first-launch welcome: its own gate, so a locked app cannot reveal it ---- */
 .welcome-gate{position:fixed;inset:0;z-index:1300;display:none;align-items:flex-start;justify-content:center;
-  background:var(--bg,#f1f8e9);padding:18px;overflow:auto}
+  background:var(--bg,#f1f8e9);padding:calc(18px + var(--sat)) 18px calc(18px + var(--sab));overflow:auto}
 .welcome-gate.shown{display:flex}
 #welcome-gate .lic-card{padding:20px 16px 22px}
 #welcome-gate h2{font-size:20px;color:var(--primary,#1b5e20);margin:6px 0 10px;text-align:center}
@@ -253,7 +261,7 @@ body.dark .badge.arch { background: #37474f; color: #cfd8dc; }
   background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.5);color:#fff;
   border-radius:999px;padding:7px 11px;font-family:inherit;font-size:11.5px;line-height:1;cursor:pointer}
 .guide-btn:active{background:rgba(255,255,255,.3)}
-.guide-gate{position:fixed;inset:0;z-index:1250;display:none;background:var(--bg,#f1f8e9);padding:14px}
+.guide-gate{position:fixed;inset:0;z-index:1250;display:none;background:var(--bg,#f1f8e9);padding:calc(14px + var(--sat)) 14px calc(14px + var(--sab))}
 .guide-gate.shown{display:flex;align-items:flex-start;justify-content:center}
 .guide-sheet{width:100%;max-width:560px;max-height:100%;display:flex;flex-direction:column;
   background:var(--card,#fff);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.16);overflow:hidden}
@@ -1367,7 +1375,7 @@ function save() {
   } catch (e) {
     toast("تعذر الحفظ — مساحة الجهاز ممتلئة. نزّل نسخة احتياطية فورًا.");
   }
-  (render(), scheduleG());
+  (render(), scheduleG(), refreshDetail());
 }
 function uid() {
   const _0x25fe03 = void 0;
@@ -1410,6 +1418,13 @@ let filter = "all",
   backArmed = ![],
   backTimer = null,
   navHistoryReady = ![];
+// The dialogs that are on screen right now, oldest first. openModal keeps it up to date; the back
+// button asks topModal() which one the finger is actually looking at.
+var modalStack = [];
+// The rabbit the open sheet belongs to, so saving a vaccination from its dialog redraws the sheet
+// underneath. Without this the record was saved but the sheet kept the list it drew on opening,
+// so the new line never appeared and the save looked like it had failed.
+var detailRabbitId = null;
 function showPage(page, keepHistory) {
   if (page === "backup") setTimeout(function () { renderHistory(); paintBackupUi(); paintFreeUi(); }, 0);
   if (page === "support") setTimeout(renderSupport, 0);
@@ -1443,7 +1458,7 @@ function showPage(page, keepHistory) {
     window["addEventListener"]("popstate", function (_0x3fffb3) {
       const _0x44cc5b = _0x52aa00,
         _0x2dd578 = _0x3fffb3["state"],
-        _0x1bcbef = document["querySelector"](".modal:not(.hidden)");
+        _0x1bcbef = topModal();
       if (_0x1bcbef) {
         (closeModal(_0x1bcbef["id"]), _0x4c63e0({ arnoo: "page", page: currentPage }));
         return;
@@ -1475,13 +1490,51 @@ function showPage(page, keepHistory) {
         }, 2500)));
     }));
 })();
+// Every .modal is z-index 50, so with two of them open the browser falls back to the order they
+// are written in the page — and modal-vacc, modal-archive, modal-rabbit and modal-sale are all
+// written BEFORE modal-detail. Opened from the rabbit sheet they therefore came up UNDERNEATH it:
+// the button looked dead because its dialog was hidden behind the sheet. Newest opened is now
+// always on top, and modalStack gives the back button one answer to "what is on screen".
+function modalRestack() {
+  for (var _ms = 0; _ms < modalStack.length; _ms++) {
+    var _me = document["getElementById"](modalStack[_ms]);
+    if (_me) _me["style"]["zIndex"] = String(50 + _ms + 1);
+  }
+}
 function closeModal(_0xc69b03) {
-  const _0x39e071 = void 0;
-  document["getElementById"](_0xc69b03)["classList"]["add"]("hidden");
+  var _el = document["getElementById"](_0xc69b03);
+  if (!_el) return;
+  var _ix = modalStack["indexOf"](_0xc69b03);
+  if (_ix !== -1) modalStack["splice"](_ix, 1);
+  _el["classList"]["add"]("hidden");
+  _el["style"]["zIndex"] = "";
+  modalRestack();
 }
 function openModal(_0xc9a168) {
-  const _0x45e4b6 = void 0;
-  document["getElementById"](_0xc9a168)["classList"]["remove"]("hidden");
+  var _el = document["getElementById"](_0xc9a168);
+  if (!_el) return;
+  var _ix = modalStack["indexOf"](_0xc9a168);
+  if (_ix !== -1) modalStack["splice"](_ix, 1);
+  modalStack["push"](_0xc9a168);
+  _el["classList"]["remove"]("hidden");
+  modalRestack();
+}
+// The dialog the user can see and touch: the last one opened that is still showing.
+function refreshDetail() {
+  if (!detailRabbitId) return;
+  var _sh = document["getElementById"]("modal-detail");
+  if (!_sh || _sh["classList"]["contains"]("hidden")) return;
+  var _tp = topModal();
+  if (_tp && _tp !== _sh) return; // a dialog is open over the sheet; it redraws when that closes
+  openDetail(detailRabbitId);
+}
+function topModal() {
+  for (var _tm = modalStack["length"] - 1; _tm >= 0; _tm--) {
+    var _el = document["getElementById"](modalStack[_tm]);
+    if (_el && !_el["classList"]["contains"]("hidden")) return _el;
+  }
+  var _open = document["querySelectorAll"](".modal:not(.hidden)");
+  return _open["length"] ? _open[_open["length"] - 1] : null;
 }
 function toast(_0xd941ca) {
   const _0x3d08fd = void 0,
@@ -1968,6 +2021,7 @@ function openDetail(_0x15acf8) {
   const _0x3cef5a = void 0,
     _0x1523c3 = data["rabbits"]["find"]((_0x1996da) => _0x1996da["id"] === _0x15acf8);
   if (!_0x1523c3) return;
+  detailRabbitId = _0x15acf8;
   const _0x4128a2 = data["matings"]
     ["filter"]((_0x333506) => _0x333506["femaleId"] === _0x15acf8)
     ["slice"]()

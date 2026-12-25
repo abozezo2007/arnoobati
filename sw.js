@@ -1,4 +1,11 @@
-// v10 of the app's service worker.
+// v12 of the app's service worker.
+//   - CACHE renamed so the v11 cache is dropped on activate, which is what makes this build reach
+//     the phones. v12 ships three fixes on the rabbit page: the vaccination dialog and the
+//     sale/death dialog opened underneath the rabbit sheet because every dialog is z-index 50 and
+//     those two are written earlier in the page (so the buttons looked dead); the back button
+//     closed the first dialog in the page instead of the one on screen, which swallowed presses
+//     and ended in the app closing; and the sheet had no safe-area space, so on a phone that draws
+//     the app edge to edge its first lines sat under the status bar.
 //   - CACHE renamed so the v9 cache is dropped on activate. v10 ships the cleanup: the thirteen
 //     superseded duplicate function definitions are gone (each name now has one definition), and
 //     the build is guarded against a stage length being typed into the code again.
@@ -25,7 +32,7 @@
 //     after this one lands on the first open instead of waiting on the browser's
 //     throttled update check. Offline still opens from cache.
 //   - Everything else stays cache-first with fill-on-miss.
-const CACHE = 'arnoobati-v11';
+const CACHE = 'arnoobati-v12';
 const ASSETS = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'icon-512-maskable.png'];
 
 self.addEventListener('install', e => {

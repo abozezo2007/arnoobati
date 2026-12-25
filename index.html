@@ -1421,6 +1421,10 @@ let filter = "all",
 // The dialogs that are on screen right now, oldest first. openModal keeps it up to date; the back
 // button asks topModal() which one the finger is actually looking at.
 var modalStack = [];
+// How many history entries we pushed for open dialogs and have not taken back yet, and how many
+// popstate events are our own closeModal() reclaiming one of them. See openModal below.
+var modalEntries = 0;
+var swallowPops = 0;
 // The rabbit the open sheet belongs to, so saving a vaccination from its dialog redraws the sheet
 // underneath. Without this the record was saved but the sheet kept the list it drew on opening,
 // so the new line never appeared and the save looked like it had failed.
@@ -1457,10 +1461,24 @@ function showPage(page, keepHistory) {
     (navHistoryReady = !![]),
     window["addEventListener"]("popstate", function (_0x3fffb3) {
       const _0x44cc5b = _0x52aa00,
-        _0x2dd578 = _0x3fffb3["state"],
-        _0x1bcbef = topModal();
+        _0x2dd578 = _0x3fffb3["state"];
+      // this popstate is our own closeModal() taking back a dialog's entry: nothing left to do
+      if (swallowPops > 0) {
+        swallowPops--;
+        return;
+      }
+      var _0x1bcbef = topModal();
       if (_0x1bcbef) {
-        (closeModal(_0x1bcbef["id"]), _0x4c63e0({ arnoo: "page", page: currentPage }));
+        // back closes the dialog that is on screen; its own history entry is what was just popped
+        modalHide(_0x1bcbef["id"]);
+        if (modalEntries > 0) modalEntries--;
+        // a dialog with no entry of its own (opened before the app armed history, or pushState
+        // refused): keep a page entry on the stack so the next press still has somewhere to go
+        else _0x4c63e0({ arnoo: "page", page: currentPage });
+        return;
+      }
+      if (closeTopGate()) {
+        _0x4c63e0({ arnoo: "page", page: currentPage });
         return;
       }
       if (_0x2dd578 && _0x2dd578["arnoo"] === "page") {
@@ -1501,23 +1519,53 @@ function modalRestack() {
     if (_me) _me["style"]["zIndex"] = String(50 + _ms + 1);
   }
 }
-function closeModal(_0xc69b03) {
-  var _el = document["getElementById"](_0xc69b03);
+// Hide a dialog without touching history: the entry that belonged to it is already gone.
+function modalHide(_id) {
+  var _el = document["getElementById"](_id);
   if (!_el) return;
-  var _ix = modalStack["indexOf"](_0xc69b03);
+  var _ix = modalStack["indexOf"](_id);
   if (_ix !== -1) modalStack["splice"](_ix, 1);
   _el["classList"]["add"]("hidden");
   _el["style"]["zIndex"] = "";
   modalRestack();
 }
+// The app closing a dialog itself: its X, its backdrop, or a save. It takes back the history entry
+// it pushed, otherwise the next back press would land on a dialog that is already gone.
+function closeModal(_0xc69b03) {
+  var _el = document["getElementById"](_0xc69b03);
+  if (!_el) return;
+  var _wasOpen = !_el["classList"]["contains"]("hidden");
+  modalHide(_0xc69b03);
+  if (_wasOpen && modalEntries > 0) {
+    modalEntries--;
+    swallowPops++;
+    try {
+      history["back"]();
+    } catch (_ce) {
+      swallowPops--;
+    }
+  }
+}
 function openModal(_0xc9a168) {
   var _el = document["getElementById"](_0xc9a168);
   if (!_el) return;
+  var _wasOpen = !_el["classList"]["contains"]("hidden");
   var _ix = modalStack["indexOf"](_0xc9a168);
   if (_ix !== -1) modalStack["splice"](_ix, 1);
   modalStack["push"](_0xc9a168);
   _el["classList"]["remove"]("hidden");
   modalRestack();
+  // Every dialog that OPENS gets its own history entry, and that entry is what the hardware back
+  // pops. Opening the rabbit sheet used to add nothing, so back relied on whatever page entries
+  // happened to be left underneath it; when there were none the back press reached the app itself
+  // and closed it instead of the sheet. Now the sheet always has a step of its own to give back,
+  // however it was reached. A dialog that is only being redrawn keeps the entry it already has.
+  if (!_wasOpen && navHistoryReady) {
+    try {
+      history["pushState"]({ arnoo: "modal", id: _0xc9a168 }, "");
+      modalEntries++;
+    } catch (_oe) {}
+  }
 }
 // The dialog the user can see and touch: the last one opened that is still showing.
 function refreshDetail() {
@@ -1527,6 +1575,21 @@ function refreshDetail() {
   var _tp = topModal();
   if (_tp && _tp !== _sh) return; // a dialog is open over the sheet; it redraws when that closes
   openDetail(detailRabbitId);
+}
+// The instructions sheet and the activation screen are full-screen overlays, not .modal dialogs.
+// Back has to close them too, or the press falls through to the page and eventually to the app.
+function closeTopGate() {
+  var _g = document["getElementById"]("guide-gate");
+  if (_g && _g["classList"]["contains"]("shown")) {
+    closeGuide();
+    return true;
+  }
+  var _l = document["getElementById"]("lic-gate");
+  if (_l && _l["classList"]["contains"]("shown")) {
+    closeLicence();
+    return true;
+  }
+  return false;
 }
 function topModal() {
   for (var _tm = modalStack["length"] - 1; _tm >= 0; _tm--) {

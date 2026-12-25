@@ -1,4 +1,9 @@
-// v12 of the app's service worker.
+// v13 of the app's service worker.
+//   - CACHE renamed so the v12 cache is dropped on activate, which is what makes this build reach
+//     the phones. v13 ships the back-button model: every dialog that opens now pushes its own
+//     history entry and takes it back when it closes, so a back press on the rabbit sheet (or any
+//     other sheet) closes the sheet and can never reach the app and close it, whatever route the
+//     sheet was opened from. The instructions sheet and the activation screen also close on back.
 //   - CACHE renamed so the v11 cache is dropped on activate, which is what makes this build reach
 //     the phones. v12 ships three fixes on the rabbit page: the vaccination dialog and the
 //     sale/death dialog opened underneath the rabbit sheet because every dialog is z-index 50 and
@@ -32,7 +37,7 @@
 //     after this one lands on the first open instead of waiting on the browser's
 //     throttled update check. Offline still opens from cache.
 //   - Everything else stays cache-first with fill-on-miss.
-const CACHE = 'arnoobati-v12';
+const CACHE = 'arnoobati-v13';
 const ASSETS = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'icon-512-maskable.png'];
 
 self.addEventListener('install', e => {

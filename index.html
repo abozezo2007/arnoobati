@@ -316,6 +316,17 @@ body.dark .font-dots i.on { background: #81c784; }
 .sup-qr svg { width: 176px; height: 176px; background: #fff; border-radius: 12px; padding: 7px;
   box-shadow: 0 3px 10px rgba(0,0,0,.16); }
 .sup-hint { font-size: 11.5px; color: var(--muted); margin-top: 8px; line-height: 1.8; }
+/* ---- stage 13: notice at the top of the support page for the newer app (أرنوباتي برو) ---- */
+.pro-card { border: 1px solid rgba(27,94,32,.28);
+  background: linear-gradient(165deg, #e8f5e9 0%, var(--card) 58%); }
+body.dark .pro-card { border-color: #2e7d32; background: linear-gradient(165deg, #1b3d1e 0%, var(--card) 58%); }
+.pro-card h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.pro-badge { background: var(--primary); color: #fff; font-size: 11px; font-weight: 700;
+  border-radius: 999px; padding: 2px 9px; line-height: 1.7; }
+body.dark .pro-badge { background: #2e7d32; }
+.pro-card p { font-size: 12.5px; color: var(--muted); line-height: 1.85; }
+.pro-card .btn { margin-top: 12px; }
+.pro-card .pro-hint { margin-top: 10px; font-size: 11.5px; }
 .chip-days { background: #e8f5e9; color: #1b5e20; border-radius: 8px; padding: 1px 7px; font-size: 11.5px; }
 body.dark .chip-days { background: #1b3d1e; color: #a5d6a7; }
 .chip-soon { background: #fff3e0; color: #e65100; border-radius: 8px; padding: 1px 7px; font-size: 11.5px; font-weight: 700; }
@@ -590,6 +601,12 @@ body.dark .chip-days { background: #1b3d1e; color: #a5d6a7; }
   <!-- صفحة الدعم -->
   <div id="page-support" class="hidden">
     <div class="topbar"><h2>الدعم</h2></div>
+    <div class="card pro-card">
+      <h3>🐰 أرنوباتي برو <span class="pro-badge">جديد</span></h3>
+      <p>بقى فيه نسخة أحدث من التطبيق اسمها «أرنوباتي برو». تقدر تنزّلها من صفحة التحميل، وبياناتك هنا بتفضل زي ما هي.</p>
+      <a class="btn" style="text-align:center;text-decoration:none" href="https://abozezo2007.github.io/arnoubati-pro/download.html" target="_blank" rel="noopener">⬇️ تحميل أرنوباتي برو</a>
+      <p class="pro-hint">الرابط بيفتح صفحة التحميل في المتصفح — حمّل الـAPK وثبّته.</p>
+    </div>
     <div class="card">
       <h3>💬 تواصل مع صاحب الفكرة</h3>
       <div class="sup-line"><span>واتساب</span><b id="sup-phone" dir="ltr">—</b></div>
@@ -1903,7 +1920,7 @@ function render() {
   }
   var kits = data["matings"]
     ["filter"](function (m) { return m["birthDate"]; })
-    ["reduce"](function (a, m) { return a + (m["alive"] || 0); }, 0);
+    ["reduce"](function (a, m) { return a + Math["max"](0, (m["alive"] || 0) - (m["diedNursing"] || 0) - (m["diedAfter"] || 0)); }, 0);
   document["getElementById"]("st-females")["textContent"] = females["length"];
   document["getElementById"]("st-males")["textContent"] = males["length"];
   document["getElementById"]("st-preg")["textContent"] = nPreg;
